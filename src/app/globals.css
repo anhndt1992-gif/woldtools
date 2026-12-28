@@ -43,7 +43,8 @@ img, canvas, video { max-width: 100%; }
 .desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding: 38px 0 30px; align-items: start; }
 .desk h1 { margin-bottom: 18px; }
 .dropzone { border: 2px dashed #aab3c3; border-radius: var(--r); background: #fff; padding: 22px; text-align: center; display: block; width: 100%; cursor: pointer; }
-.dropzone:hover, .dropzone.over { border-color: var(--pen); background: var(--pen-l); } .dropzone b { display: block; font-size: 1.05rem; } .dropzone span { color: var(--soft); font-size: .9rem; }
+.dropzone:hover, .dropzone.over { border-color: var(--pen); background: var(--pen-l); } .dropzone b { display: block; font-size: 1.05rem; } .dropzone > span { color: var(--soft); font-size: .9rem; }
+.cham { display: none; } @media (pointer: coarse) { .chuot { display: none; } .cham { display: inline; } }
 .dropzone.slim { padding: 13px; } .desk .dropzone { margin-top: 12px; }
 .guess { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-top: 12px; } .guess ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .memo { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--pen); padding: 14px 16px 6px; }

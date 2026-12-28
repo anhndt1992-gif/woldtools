@@ -28,8 +28,11 @@ export function MoneyInput({ value, set, id, name, placeholder, onBlur }: { valu
 }
 
 const okExt = (f: File, ext?: string[]) => !ext?.length || ext.includes(extOf(f.name)) || (ext.includes('jpg') && f.type.startsWith('image/'));
+const hold = (e: TouchEvent) => { const a = getComputedStyle(e.currentTarget as Element).touchAction; if (e.cancelable && (a === 'none' || (a !== 'auto' && e.touches.length === 1))) e.preventDefault(); };
+/** Gắn cho mọi vùng vẽ, kéo bằng ngón tay. Vuốt nhanh rồi nhấc tay thì Chrome tưởng trang còn trôi theo đà và nuốt cú chạm kế tiếp, tới 2-3 giây sau; chặn touchmove là hết. Phải gắn qua ref vì onTouchMove của React không chặn được. */
+export const noFling = (el: HTMLElement | null) => { el?.addEventListener('touchmove', hold, { passive: false }); };
 /** Vùng thả file. Nhận file kéo thả, bấm chọn, dán (Ctrl+V) và file chuyển từ trang chủ. */
-export function Drop({ ext, multiple, onFiles, label, hint, slim, take = true, capture }: { ext?: string[]; multiple?: boolean; onFiles: (f: File[]) => void; label?: string; hint?: string; slim?: boolean; take?: boolean; capture?: boolean }) {
+export function Drop({ ext, multiple, onFiles, label = 'Chọn file hoặc kéo thả vào đây', cham, hint, slim, take = true, capture }: { ext?: string[]; multiple?: boolean; onFiles: (f: File[]) => void; label?: string; /** chữ thay thế trên điện thoại, nơi không kéo thả được */ cham?: string; hint?: string; slim?: boolean; take?: boolean; capture?: boolean }) {
   const [over, setOver] = useState(false), [bad, setBad] = useState(''), id = useId(), cb = useRef(onFiles); cb.current = onFiles;
   const got = useCallback((list: FileList | File[] | null) => {
     const all = [...(list ?? [])], ok = all.filter((f) => okExt(f, ext)); setBad(all.length > ok.length ? `Bỏ qua ${all.filter((f) => !okExt(f, ext)).map((f) => f.name).slice(0, 3).join(', ')}: chỗ này chỉ nhận ${ext!.map((x) => `.${x}`).join(', ')}` : '');
@@ -39,7 +42,7 @@ export function Drop({ ext, multiple, onFiles, label, hint, slim, take = true, c
   useEffect(() => { if (!take) return; const p = (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); got(f); } }; addEventListener('paste', p); return () => removeEventListener('paste', p); }, [got, take]);
   return <div>
     <label htmlFor={id} className={`dropzone ${over ? 'over' : ''} ${slim ? 'slim' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); got(e.dataTransfer.files); }}>
-      <b>{label ?? (multiple ? 'Chọn file hoặc kéo thả vào đây' : 'Chọn file hoặc kéo thả vào đây')}</b><span>{hint ?? (ext?.length ? ext.slice(0, 6).map((x) => x.toUpperCase()).join(', ') : 'Nhận mọi loại file')}</span>
+      <b>{cham ? <><span className="chuot">{label}</span><span className="cham">{cham}</span></> : label.split(/(?= hoặc kéo thả)/).map((x, i) => i ? <span key={i} className="chuot">{x}</span> : x)}</b><span>{hint ?? (ext?.length ? ext.slice(0, 6).map((x) => x.toUpperCase()).join(', ') : 'Nhận mọi loại file')}</span>
       <input id={id} className="sr" type="file" multiple={multiple} accept={ext?.length ? ext.map((x) => `.${x}`).join(',') + (ext.includes('jpg') ? ',image/*' : '') : undefined} {...(capture ? { capture: 'environment' as const } : {})} onChange={(e) => { got(e.target.files); e.target.value = ''; }} />
     </label>
     {bad && <p className="small" style={{ color: 'var(--stamp)', marginTop: 6 }} role="alert">{bad}</p>}
@@ -55,7 +58,8 @@ export function friendly(e: unknown): string {
   if (/memory|allocation|Array buffer|too large|Invalid array length/i.test(m)) return 'File quá lớn so với bộ nhớ của máy. Thử tách nhỏ file.';
   if (/NotAllowed|Permission/i.test(n + m)) return 'Trình duyệt chưa được phép. Bấm biểu tượng ổ khoá cạnh địa chỉ web để cho phép rồi thử lại.';
   if (/NotFoundError/i.test(n)) return 'Không tìm thấy camera hoặc micro trên máy này.';
-  if (/fetch|network|import|chunk/i.test(m)) return 'Mạng chập chờn nên chưa tải được phần xử lý. Kiểm tra mạng rồi thử lại.';
+  if (/chunk|dynamically imported|module script/i.test(n + m)) return 'Chưa tải được phần xử lý: mạng chập chờn, hoặc web vừa cập nhật bản mới. Tải lại trang rồi làm lại bước này.';
+  if (/fetch|network|import/i.test(m)) return 'Mạng chập chờn nên chưa tải được phần xử lý. Kiểm tra mạng rồi thử lại.';
   if (/decode|image/i.test(m)) return 'Không mở được ảnh này. Ảnh có thể bị hỏng hoặc định dạng lạ.';
   return 'Có lỗi khi xử lý file. Thử lại, nếu vẫn lỗi hãy gửi góp ý kèm tên công cụ.';
 }

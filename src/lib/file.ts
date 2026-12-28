@@ -35,7 +35,7 @@ export function toast(s: string, act?: [string, () => void]) {
 }
 /** In một phần tử: chép ra khung riêng để không dính giao diện web */
 export function printHTML(html: string, css = '', title = document.title) {
-  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', 'allow-same-origin allow-modals'); /* nội dung in lấy từ file người lạ: không cho chạy mã */ f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.append(f); const d = f.contentDocument!; d.open(); d.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title></title><style>*{box-sizing:border-box}body{margin:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head><body>${html}</body></html>`); d.close(); d.title = title;
   const go = async () => { try { await d.fonts?.ready; await Promise.all([...d.images].map((i) => i.decode().catch(() => {}))); } catch {} const old = document.title; document.title = title; f.contentWindow!.focus(); f.contentWindow!.print(); document.title = old; setTimeout(() => f.remove(), 60000); };
   setTimeout(go, 60);

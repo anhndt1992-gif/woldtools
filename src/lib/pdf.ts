@@ -11,9 +11,11 @@ export async function loadDoc(f: Blob, password?: string): Promise<PDFDocument> 
   const { PDFDocument } = await lib(); return PDFDocument.load(await bytes(f), { password, updateMetadata: false });
 }
 let pdfjs: Promise<typeof import('pdfjs-dist')> | null = null;
-const js = () => (pdfjs ??= import('pdfjs-dist/legacy/build/pdf.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs'; return m as unknown as typeof import('pdfjs-dist'); }, (e) => { pdfjs = null; throw e; }));
+/** Địa chỉ phần chạy nền, có số phiên bản (scripts/vendor.mjs chép ra đúng tên này lúc dựng web) */
+const goc = (m: { version: string }) => `/vendor/pdfjs-${m.version}/`;
+const js = () => (pdfjs ??= import('pdfjs-dist/legacy/build/pdf.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = `${goc(m)}pdf.worker.min.mjs`; return m as unknown as typeof import('pdfjs-dist'); }, (e) => { pdfjs = null; throw e; }));
 export async function openDoc(f: Blob, password?: string): Promise<PDFDocumentProxy> {
-  const m = await js(), v = '/vendor/pdfjs/';
+  const m = await js(), v = goc(m);
   return m.getDocument({ data: await bytes(f), password, cMapUrl: `${v}cmaps/`, cMapPacked: true, standardFontDataUrl: `${v}standard_fonts/`, wasmUrl: `${v}wasm/`, iccUrl: `${v}iccs/`, isEvalSupported: false } as Parameters<typeof m.getDocument>[0]).promise;
 }
 export async function renderPage(page: PDFPageProxy, o: { scale?: number; width?: number; dpi?: number; max?: number }): Promise<HTMLCanvasElement> {

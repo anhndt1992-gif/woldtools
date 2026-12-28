@@ -4,6 +4,7 @@ const dev = process.env.NODE_ENV !== 'production';
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net${dev ? " 'unsafe-eval'" : ''}`,
+  "script-src-attr 'none'", // chặn mã gắn trong thuộc tính HTML (onerror=, onclick=), nơi nội dung lạ hay lợi dụng
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", "font-src 'self' data: blob:", "media-src 'self' blob:",
   `connect-src 'self' data: blob: https://cdn.jsdelivr.net ${supa}`,
@@ -20,7 +21,7 @@ export default {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
       ] },
       { source: '/fonts/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
-      { source: '/vendor/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },
+      { source: '/vendor/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },
 } satisfies NextConfig;

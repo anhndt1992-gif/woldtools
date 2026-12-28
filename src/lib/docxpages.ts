@@ -264,8 +264,11 @@ function paginate(host: HTMLElement, plan: Plan, ends: Record<string, Ends>[] | 
 
 /** Máy không có Times New Roman (điện thoại Android) thì dùng Tinos, chữ rộng bằng nhau nên không xô dòng */
 const FONTS = ([['', 'PSMT', 400, 'normal'], [' Bold', 'PS-BoldMT', 700, 'normal'], [' Italic', 'PS-ItalicMT', 400, 'italic'], [' Bold Italic', 'PS-BoldItalicMT', 700, 'italic']] as const).map(([n, ps, w, st]) => `@font-face{font-family:'Times New Roman';font-weight:${w};font-style:${st};src:local('Times New Roman${n}'),local('TimesNewRoman${ps}'),url(/fonts/Tinos-${w === 700 ? 'Bold' : 'Regular'}.ttf)}`).join('');
-const OPT = { className: 'dx', inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false, experimental: true, useBase64URL: true, renderHeaders: true, renderFooters: true, renderFootnotes: true };
+/** renderAltChunks phải tắt: file Word có thể nhúng cả một trang HTML, thư viện sẽ mở nó ngay trong web này */
+const OPT = { className: 'dx', renderAltChunks: false, inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false, experimental: true, useBase64URL: true, renderHeaders: true, renderFooters: true, renderFootnotes: true };
 
+/** File là của người lạ: đường dẫn chỉ giữ loại vô hại, và không để bấm nhầm làm mất trang đang xem */
+const safeLinks = (e: HTMLElement | null) => e?.querySelectorAll('a').forEach((a) => { const u = a.getAttribute('href') ?? ''; if (!/^(https?:|mailto:|tel:|#)/i.test(u)) a.removeAttribute('href'); else if (u[0] !== '#') { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
 /** Khung riêng để vẽ file Word, không ăn theo kiểu chữ của web nên xem sao in ra vậy */
 export function sheetIn(frame: HTMLIFrameElement): HTMLElement {
   const d = frame.contentDocument!, old = d.getElementById('giay'); if (old) return old;
@@ -276,7 +279,7 @@ export async function openWord(f: Blob, sheet: HTMLElement, alive = () => true):
   const { renderAsync } = await import('docx-preview'), { blob, plan, probe } = await prepare(f), doc = sheet.ownerDocument, side = () => { const e = doc.createElement('div'); e.style.cssText = `position:absolute;left:-30000px;top:0;width:${Math.max(1000, sheet.clientWidth)}px;visibility:hidden`; doc.body.append(e); return e; };
   const host = side(), trial = probe ? side() : null; let ends: Record<string, Ends>[] | null = null, n = 0;
   try {
-    await renderAsync(blob, host, undefined, OPT); if (trial) await renderAsync(probe, trial, undefined, OPT).catch(() => {});
+    await renderAsync(blob, host, undefined, OPT); if (trial) await renderAsync(probe, trial, undefined, OPT).catch(() => {}); safeLinks(host); safeLinks(trial);
     const css = doc.createElement('style'); css.textContent = FONTS; host.prepend(css); await Promise.all(['400 16px "Times New Roman"', '700 16px "Times New Roman"'].map((x) => doc.fonts?.load(x).catch(() => {})));
     // docx-preview căn lại các điểm dừng tab sau nửa giây
     if (host.querySelector('.dx-tab-stop') || trial?.querySelector('.dx-tab-stop')) await new Promise((r) => setTimeout(r, 560));

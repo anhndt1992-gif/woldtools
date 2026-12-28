@@ -8,5 +8,6 @@ export default function WordView({ file, height, onPages, onFail, frame }: { fil
     let on = true; (async () => { const { openWord, sheetIn } = await import('@/lib/docxpages'); if (!on || !ref.current) return; const n = await openWord(file, sheetIn(ref.current), () => on); if (on && n) onPages?.(n); })().catch((e) => { if (on) onFail?.(e); });
     return () => { on = false; };
   }, [file]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <iframe ref={ref} title="Bản xem trước file Word" className="wordview" style={{ height }} />;
+  // sandbox không có allow-scripts: dù file có mã gì thì trong khung này cũng không chạy được. allow-modals để gọi được hộp in
+  return <iframe ref={ref} sandbox="allow-same-origin allow-modals" title="Bản xem trước file Word" className="wordview" style={{ height }} />;
 }

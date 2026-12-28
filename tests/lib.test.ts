@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { parseNum, readMoney, readNumber } from '@/lib/number';
 import { cleanPhone, deaccent, findPhones, guessEncoding, splitName, tcvnToUni, tidyText, uniToTcvn, uniToVni, vniToUni, sentenceCase, cleanName } from '@/lib/text';
 import { lunarToSolar, solarToLunar, canChiYear, canChiDay, jdFromDate } from '@/lib/lunar';
@@ -57,4 +58,10 @@ describe('mã QR, hoá đơn', () => {
   it('hoá đơn đúng', () => { const r = parseInvoice(xml('756000')); expect(r.seller.name).toBe('Công ty A & B'); expect(r.items[0]).toMatchObject({ name: 'Giấy A4', qty: 10, amount: 700000 }); expect(r.warnings).toEqual([]); });
   it('hoá đơn lệch tổng', () => expect(parseInvoice(xml('800000')).warnings).toHaveLength(1));
   it('không phải hoá đơn', () => expect(() => parseInvoice('<a/>')).toThrow());
+});
+
+describe('phần tải riêng phải cùng phiên bản với thư viện đang cài', () => {
+  const ban = (p: string) => (JSON.parse(readFileSync(`node_modules/${p}/package.json`, 'utf8')) as { version: string }).version;
+  it('bộ tách nền MediaPipe', () => expect(readFileSync('src/lib/person.ts', 'utf8')).toContain(`const VER = '${ban('@mediapipe/tasks-vision')}'`));
+  it('bộ đọc PDF: địa chỉ có số phiên bản', () => { expect(readFileSync('src/lib/pdf.ts', 'utf8')).toContain('/vendor/pdfjs-${m.version}/'); expect(readFileSync('scripts/vendor.mjs', 'utf8')).toContain('pdfjs-${version}'); });
 });
