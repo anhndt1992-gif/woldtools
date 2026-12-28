@@ -1,0 +1,26 @@
+import type { NextConfig } from 'next';
+const supa = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+const dev = process.env.NODE_ENV !== 'production';
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net${dev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:", "font-src 'self' data: blob:", "media-src 'self' blob:",
+  `connect-src 'self' data: blob: https://cdn.jsdelivr.net ${supa}`,
+  "worker-src 'self' blob:", "frame-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+].join('; ');
+export default {
+  poweredByHeader: false,
+  reactStrictMode: true,
+  env: { NEXT_PUBLIC_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7) },
+  async headers() {
+    return [
+      { source: '/:path*', headers: [
+        { key: 'Content-Security-Policy', value: csp }, { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()' },
+      ] },
+      { source: '/fonts/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/vendor/:f*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },
+    ];
+  },
+} satisfies NextConfig;

@@ -1,0 +1,3 @@
+'use client';
+import { useEffect } from 'react';
+export default function Err({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) { useEffect(() => { console.error(error); }, [error]); return <div className="wrap" style={{ padding: '60px 20px 80px' }}><h1>Trang gặp lỗi</h1><p className="soft" style={{ margin: '8px 0 20px' }}>File của bạn vẫn nằm nguyên trên máy, không mất gì.</p><div className="bar"><button type="button" className="btn" onClick={reset}>Thử lại</button><button type="button" className="btn alt" onClick={() => location.reload()}>Tải lại trang</button></div></div>; }

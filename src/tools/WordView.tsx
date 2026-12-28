@@ -1,0 +1,12 @@
+'use client';
+import { useEffect, useRef, type RefObject } from 'react';
+
+/** Khung xem file Word thành từng trang giấy */
+export default function WordView({ file, height, onPages, onFail, frame }: { file: Blob; height: string | number; onPages?: (n: number) => void; onFail?: (e: unknown) => void; frame?: RefObject<HTMLIFrameElement | null> }) {
+  const own = useRef<HTMLIFrameElement>(null), ref = frame ?? own;
+  useEffect(() => {
+    let on = true; (async () => { const { openWord, sheetIn } = await import('@/lib/docxpages'); if (!on || !ref.current) return; const n = await openWord(file, sheetIn(ref.current), () => on); if (on && n) onPages?.(n); })().catch((e) => { if (on) onFail?.(e); });
+    return () => { on = false; };
+  }, [file]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <iframe ref={ref} title="Bản xem trước file Word" className="wordview" style={{ height }} />;
+}

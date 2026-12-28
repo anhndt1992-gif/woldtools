@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+public/vendor/
+tests/out/
+*.local.md
+
+# file sinh ra khi thử
+tests/trinh-duyet/.tam/

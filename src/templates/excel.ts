@@ -1,0 +1,16 @@
+/** Kích thước ảnh xem trước và cách dùng từng bảng Excel. File do scripts/mau-excel.mjs tạo ra. */
+export const EXCEL: Record<string, { w: number; h: number; how: string[] }> = {
+  'bang-cham-cong': { w: 1700, h: 406, how: ['Gõ tháng và năm, ngày và thứ tự đổi, cuối tuần tô xám.', 'Nhập tên, mỗi ngày chọn X, N, P, L, CT, O hoặc K.', 'Giờ tăng ca ghi ở sheet Tăng ca, tổng tự chuyển về sheet Chấm công.', 'Sang tháng mới: lưu thành file khác rồi xoá phần chấm công cũ.'] },
+  'bang-luong': { w: 1700, h: 338, how: ['Kiểm sheet Thông số: công chuẩn, tỷ lệ bảo hiểm, giảm trừ, biểu thuế.', 'Nhập các ô nền vàng ở sheet Bảng lương.', 'Sheet Phiếu lương: đổi số thứ tự để in phiếu cho từng người.'] },
+  'danh-sach-nhan-vien': { w: 1700, h: 384, how: ['Nhập thông tin từng người, tuổi và thâm niên tự tính theo ngày hôm nay.', 'Dòng xanh là người có sinh nhật trong tháng, ô đỏ là hợp đồng sắp hết hạn.', 'Sheet Tổng hợp cho biết số người từng bộ phận và danh sách sinh nhật.'] },
+  'danh-gia-kpi': { w: 1618, h: 1037, how: ['Nhập mục tiêu, trọng số (tổng phải bằng 100%), chỉ tiêu và kết quả.', 'Chọn “Càng thấp càng tốt” cho mục như tỷ lệ lỗi, nợ quá hạn.', 'Sửa mốc A, B, C, D ở sheet Xếp loại. Mỗi mục được tính tối đa 120%.'] },
+  'so-thu-chi': { w: 1700, h: 638, how: ['Nhập số dư đầu kỳ, rồi ghi mỗi khoản thu hoặc chi một dòng.', 'Mục thu chi sửa ở sheet Danh mục.', 'Sheet Tổng hợp cộng theo tháng và theo mục của năm bạn chọn.'] },
+  'theo-doi-cong-no': { w: 1700, h: 472, how: ['Ghi mỗi hoá đơn một dòng: ngày, số ngày cho nợ, số tiền, đã trả.', 'Hạn trả, số ngày quá hạn và tình trạng tự tính theo ngày hôm nay.', 'Sheet Theo khách chia nợ theo tuổi: 1-30, 31-60, 61-90 và trên 90 ngày.'] },
+  'nhap-xuat-ton': { w: 1700, h: 466, how: ['Khai mã hàng, tồn đầu kỳ và mức tồn tối thiểu ở sheet Tồn kho.', 'Ghi phiếu ở sheet Nhập và Xuất, chọn mã hàng là tên tự hiện.', 'Dòng đỏ là hàng cần nhập thêm. Giá vốn tính theo bình quân cả kỳ.'] },
+  'so-doanh-thu': { w: 1691, h: 564, how: ['Ghi doanh thu từng ngày, tách tiền mặt và chuyển khoản.', 'Sheet Tổng hợp cộng theo tháng, quý, năm và so với ngưỡng chịu thuế.', 'Đổi năm hoặc ngưỡng ở các ô nền vàng.'] },
+  'khau-hao-tai-san-co-dinh': { w: 1700, h: 469, how: ['Nhập ngày đưa vào dùng, nguyên giá, số năm khấu hao.', 'Đổi ô “Tính đến ngày” để xem luỹ kế và giá trị còn lại tại thời điểm đó.', 'Chọn bắt đầu tính từ tháng sau hay ngay trong tháng theo quy chế công ty.'] },
+  'tien-do-cong-viec': { w: 1700, h: 358, how: ['Nhập ngày bắt đầu, số ngày và phần trăm đã xong.', 'Thanh lịch tự vẽ: xanh đậm đã xong, xanh nhạt còn lại, đỏ là trễ.', 'Đổi ô “Lịch bắt đầu từ ngày” để xem khoảng thời gian khác.'] },
+  'lich-phan-ca': { w: 1700, h: 537, how: ['Sửa tên ca và giờ ở sheet Các ca.', 'Nhập ngày thứ Hai đầu tuần, chọn ca cho từng người.', 'Số ca, tổng giờ và số người mỗi ca tự đếm.'] },
+  'bang-diem-lop': { w: 1700, h: 700, how: ['Nhập điểm thường xuyên, giữa kỳ, cuối kỳ. Ô trống không bị tính là 0.', 'Trung bình = (tổng thường xuyên + 2 × giữa kỳ + 3 × cuối kỳ) / (số cột thường xuyên + 5).', 'Xếp hạng, mức đạt và thống kê lớp tự tính.'] },
+  'chi-tieu-gia-dinh': { w: 1115, h: 934, how: ['Đặt thu nhập và hạn mức từng khoản ở sheet Tháng này.', 'Ghi chi tiêu ở sheet Ghi chi tiêu, chọn đúng khoản.', 'Khoản vượt hạn mức tự đổi màu đỏ. Đổi tháng để xem lại tháng cũ.'] },
+};

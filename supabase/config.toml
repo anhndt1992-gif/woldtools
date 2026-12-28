@@ -1,0 +1,5 @@
+project_id = "woldtools"
+
+# Hàm tự kiểm phiên đăng nhập bên trong, vì phần đăng ký được gọi khi chưa có phiên
+[functions.tai-khoan]
+verify_jwt = false
