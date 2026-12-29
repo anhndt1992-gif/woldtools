@@ -4,7 +4,7 @@ import { hasCloud, rest } from './supabase';
    ("khách mới", "điện thoại", "tới từ Google"); không gửi mã nhận ra ai, tên file hay nội dung nào của người dùng. */
 export type LoaiSo = 'xong' | 'loi' | 'tim' | 'ca_phe' | 'cai_app';
 type Loai = LoaiSo | 'khach' | 'may' | 'nguon' | 'gio';
-const LO = 8, CHO = 4000, KHACH = 'wt:khach', BO = 'wt:khong-dem';
+const LO = 8, CHO = 1200, KHACH = 'wt:khach', BO = 'wt:khong-dem';
 /** Trình duyệt tự động, máy dò của công cụ tìm kiếm. Bỏ qua chữ "ubot" kẻo nhầm điện thoại CUBOT */
 const ROBOT = /(^|[^u])bot\b|crawl|spider|slurp|headless|lighthouse|externalhit|inspectiontool|googleother/i;
 
@@ -43,13 +43,14 @@ export function nguonTu(truoc: string, ua = '', tim = '', nha = ''): string {
   return !h || goc(h) === goc(nha) ? 'truc_tiep' : ten(h);
 }
 
+const gioVN = () => new Date(Date.now() + 7 * 36e5).toISOString(), ngayVN = () => gioVN().slice(0, 10);
 const hang: { l: Loai; k: string }[] = [], roi = new Set<string>(); let hen = 0, nghe = false;
 /** Mỗi việc chỉ đếm một lần trong một phiên, khớp với cách đếm lượt mở công cụ */
 function lanDau(k: string): boolean {
   if (roi.has(k)) return false; roi.add(k);
   try { if (sessionStorage.getItem(`wt:so:${k}`)) return false; sessionStorage.setItem(`wt:so:${k}`, '1'); } catch { /* nhớ tạm trong trang là đủ */ } return true;
 }
-function gui() { clearTimeout(hen); while (hang.length) { const p = hang.splice(0, LO); try { rest('rpc/ghi_so', { p })?.catch(() => {}); } catch { /* mất mạng thì thôi */ } } }
+function gui() { clearTimeout(hen); while (hang.length) { const p = hang.splice(0, LO); try { rest('rpc/ghi_so', { p })?.then((r) => { if (r?.ok && p.some((x) => x.l === 'khach')) localStorage.setItem(KHACH, ngayVN()); }).catch(() => {}); } catch { /* mất mạng thì thôi */ } } }
 /** Xếp hàng, đủ một lô hoặc trang rảnh thì gửi. Người dùng rời trang thì gửi ngay phần còn lại */
 function xep(l: Loai, k: string) {
   hang.push({ l, k }); if (!nghe) { nghe = true; addEventListener('pagehide', gui); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gui(); }); }
@@ -66,13 +67,13 @@ export function ghi(loai: LoaiSo, khoa: string): void {
     if (cho || !roi.has(`tim:${giu}`)) { roi.add(`tim:${giu}`); xep('tim', giu); }
   } catch { /* bỏ qua */ }
 }
-const gioVN = () => new Date(Date.now() + 7 * 36e5).toISOString();
 /** Mở một công cụ: đếm theo giờ trong ngày để biết giờ nào đông */
 export function moCongCu(slug: string): void { try { if (slug && !khongDem() && lanDau(`gio:${slug}`)) xep('gio', gioVN().slice(11, 13)); } catch { /* bỏ qua */ } }
-/** Gọi một lần khi mở web: đếm khách trong ngày, loại máy, nguồn tới. Mỗi trình duyệt một lần mỗi ngày */
+/** Gọi một lần khi mở web: đếm khách trong ngày, loại máy, nguồn tới. Mỗi trình duyệt một lần mỗi ngày.
+    Máy chủ nhận rồi mới đánh dấu đã đếm (xem gui), nên rời trang quá nhanh thì trang sau đếm bù */
 export function vaoWeb(): void {
   try {
-    if (khongDem()) return; const nay = gioVN().slice(0, 10), cu = localStorage.getItem(KHACH); if (cu === nay) return; localStorage.setItem(KHACH, nay);
+    if (khongDem()) return; const cu = localStorage.getItem(KHACH); if (cu === ngayVN() || roi.has('khach')) return; roi.add('khach');
     const n = navigator as Navigator & { standalone?: boolean }, app = n.standalone === true || matchMedia('(display-mode: standalone)').matches;
     xep('khach', cu ? 'quay_lai' : 'moi'); xep('may', loaiMay(n.userAgent, n.maxTouchPoints)); xep('nguon', app ? 'truc_tiep' : nguonTu(document.referrer, n.userAgent, location.search, location.hostname));
   } catch { /* bỏ qua */ }
