@@ -1,5 +1,6 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { donSua } from './phieu-nhap';
 import { cloud, hasCloud } from './supabase';
 
 /**
@@ -74,4 +75,4 @@ const pinsOf = () => { const x = st.items.find((i) => i.id === 'ghim' && !i.xoa)
 const showPins = (j: string) => { try { localStorage.setItem('wt:ghim', j); dispatchEvent(new Event('wt-doi')); } catch { /* bỏ qua */ } };
 export function savePins(l: string[]) { start(); if (st.who) put('cai_dat', { ghim: l }, 'ghim'); }
 /** Đăng xuất: đưa nốt phần chưa lưu lên rồi xoá bản chép trên máy */
-export async function leave(force = false) { for (let i = 0; i < 3 && !force && dirty(); i++) await sync(); if (!force && dirty()) return dirty(); const u = st.who, s = await cloud(); clearTimeout(timer); timer = 0; clearTimeout(wait); await s.auth.signOut({ scope: 'local' }).catch(() => {}); localStorage.removeItem('wt-phien'); if (u) localStorage.removeItem(boxKey(u)); localStorage.removeItem('wt:ghim'); st = { ...EMPTY }; dispatchEvent(new Event('wt-doi')); dispatchEvent(new Event('wt-phien')); open(); return 0; }
+export async function leave(force = false) { for (let i = 0; i < 3 && !force && dirty(); i++) await sync(); if (!force && dirty()) return dirty(); const u = st.who, s = await cloud(); clearTimeout(timer); timer = 0; clearTimeout(wait); await s.auth.signOut({ scope: 'local' }).catch(() => {}); localStorage.removeItem('wt-phien'); if (u) localStorage.removeItem(boxKey(u)); localStorage.removeItem('wt:ghim'); donSua(); st = { ...EMPTY }; dispatchEvent(new Event('wt-doi')); dispatchEvent(new Event('wt-phien')); open(); return 0; }

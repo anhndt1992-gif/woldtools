@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { DV } from '@/lib/dich-vu';
 import { copy } from '@/lib/file';
 import { PAY } from '@/lib/site';
 import { ghi, vaoWeb } from '@/lib/so-lieu';
@@ -8,7 +9,7 @@ import { BT } from './BT';
 const MA = '/ung-ho/ma-qr.png';
 /** Nút mời cà phê ở góc màn hình, bấm vào hiện mã QR */
 export default function CaPhe() {
-  const d = useRef<HTMLDialogElement>(null), p = usePathname(), an = p === '/ung-ho' || p.startsWith('/quan-tri'), [gon, setGon] = useState(false), [che, setChe] = useState(false);
+  const d = useRef<HTMLDialogElement>(null), p = usePathname(), an = p === '/ung-ho' || p === DV.duong || p.startsWith('/quan-tri'), [gon, setGon] = useState(false), [che, setChe] = useState(false);
   useEffect(() => { vaoWeb(); }, []); // nút này có mặt ở mọi trang nên đếm khách ở đây
   useEffect(() => { const f = () => { if (!d.current?.open) { d.current?.showModal(); ghi('ca_phe', 'mo'); } }; addEventListener('wt-ca-phe', f); return () => removeEventListener('wt-ca-phe', f); }, []);
   useEffect(() => { d.current?.close(); }, [p]);

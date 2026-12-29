@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Crumb } from '@/components/Rows';
 import { vn } from '@/lib/dates';
+import { DV } from '@/lib/dich-vu';
 import { LAW_CHECKED } from '@/lib/law';
 import { hasCloud } from '@/lib/supabase';
 import { MAU } from '@/templates/list';
@@ -17,7 +18,7 @@ const OSS: [string, string, string][] = [
 export default function Page() {
   return <div className="wrap"><Crumb items={[['Trang chủ', '/'], ['Giới thiệu']]} /><article className="prose" style={{ paddingBottom: 30 }}>
     <h1>Giới thiệu WoldTools</h1>
-    <p style={{ marginTop: 10 }}>WoldTools gom những việc lặt vặt của dân văn phòng vào một chỗ: {TOOLS.length} công cụ cho PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, mã QR và {MAU.length} mẫu Word, Excel tiếng Việt. Web miễn phí, không giới hạn lượt dùng, không cần cài đặt và không bắt mở tài khoản.</p>
+    <p style={{ marginTop: 10 }}>WoldTools gom những việc lặt vặt của dân văn phòng vào một chỗ: {TOOLS.length} công cụ cho PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, mã QR và {MAU.length} mẫu Word, Excel tiếng Việt. Web miễn phí, không giới hạn lượt dùng, không cần cài đặt và không bắt mở tài khoản. Cần file Excel làm riêng cho việc của mình thì bạn <Link href={DV.duong} prefetch={false}>nhờ {DV.nguoi} làm</Link>, phần này có phí và luôn báo giá trước.</p>
     <p>Hầu hết công cụ chạy được trên cả máy tính và điện thoại. Dùng thường xuyên thì bạn <Link href="/tai-app" prefetch={false}>cài WoldTools vào máy</Link> để mở như một ứng dụng.</p>
     <h2>Số liệu lương, thuế, bảo hiểm</h2>
     <p>Mức lương, giảm trừ, biểu thuế và tỷ lệ bảo hiểm được đối chiếu với văn bản đang có hiệu lực vào ngày {vn(LAW_CHECKED)}. Dưới mỗi kết quả có ghi văn bản làm căn cứ để bạn tra lại. Kết quả dùng để ước tính; khi khai thuế, chốt sổ hay tranh chấp, hãy theo văn bản và cơ quan có thẩm quyền.</p>
@@ -26,16 +27,17 @@ export default function Page() {
     <ul>
       <li>Công cụ đọc chữ từ ảnh và tách nền tải thêm bộ nhận dạng từ kho mã nguồn mở jsDelivr ở lần đầu. Đây là tải về, ảnh của bạn không gửi đi.</li>
       <li>Công cụ vừa dùng, mục đã ghim và thông tin công ty điền trong mẫu được nhớ trên trình duyệt của bạn. Xoá dữ liệu trình duyệt là hết.</li>
-      {hasCloud && <><li>Web đếm số theo ngày để biết chỗ nào cần làm tốt hơn: lượt mở từng công cụ, giờ mở, lượt làm xong hoặc báo lỗi, khách mới hay quay lại, dùng điện thoại hay máy tính, tới từ đâu (như Google, Facebook), lượt mở bảng mời cà phê và lượt cài app. Đây là số cộng dồn, không gắn với ai, không kèm tên file hay nội dung file. Web không có cookie quảng cáo.</li>
+      {hasCloud && <><li>Web đếm số theo ngày để biết chỗ nào cần làm tốt hơn: lượt mở từng công cụ, giờ mở, lượt làm xong hoặc báo lỗi, khách mới hay quay lại, dùng điện thoại hay máy tính, tới từ đâu (như Google, Facebook), lượt mở bảng mời cà phê, lượt cài app và lượt mở trang, bấm Zalo, gửi phiếu ở mục Làm file Excel. Đây là số cộng dồn, không gắn với ai, không kèm tên file hay nội dung file. Web không có cookie quảng cáo.</li>
         <li>Từ bạn gõ ở ô tìm chỉ được ghi lại khi web chưa có công cụ đó. Từ có @, có từ 4 chữ số trở lên hoặc trông như tên file thì bị bỏ ngay trên máy bạn. Để chặn gửi dồn dập, riêng việc này máy chủ giữ một mã tính ra từ địa chỉ mạng, không đọc ngược lại được, trong khoảng 2 ngày.</li>
         <li>Bật Không theo dõi (Do Not Track) trong trình duyệt thì web không đếm gì.</li>
+        <li id="phieu-excel">Nếu bạn gửi phiếu nhờ làm file Excel, web lưu tên, số Zalo, nội dung bạn viết, ngày cần, giá đã báo và ghi chú trong lúc làm, để liên hệ và làm file. {DV.nguoi} và người quản trị web đọc được các phần này. Khi làm, {DV.nguoi} có dùng trợ lý AI Claude của công ty Anthropic ở Mỹ: nội dung bạn viết, giá, ghi chú và file bạn gửi có thể được đưa cho trợ lý đọc; tên và số Zalo ghi trong phiếu thì không đưa kèm. Vì vậy bạn nên đổi tên người, số tiền thật trước khi viết vào phiếu hoặc gửi file. Ai có mã phiếu thì xem được tiến độ, ngày hẹn và lời nhắn, không xem được tên, số điện thoại hay nội dung. Phiếu tự xoá một năm sau khi xong hoặc dừng; muốn xoá sớm hơn, bạn nhắn Zalo {DV.so} kèm mã phiếu. Để chặn gửi dồn dập, máy chủ giữ một mã tính ra từ địa chỉ mạng trong khoảng 2 ngày.</li>
         <li>Nếu bạn mở tài khoản, web lưu email, tên, mật khẩu ở dạng mã hoá một chiều và những gì bạn ghi trong Sổ tay, trên máy chủ Supabase đặt tại Seoul, Hàn Quốc. Trang quản trị không đọc được nội dung sổ tay. Dù vậy, đừng ghi mật khẩu ngân hàng hay giấy tờ mật vào đó.</li>
         <li>Bạn tự xoá được tài khoản ở trang Tài khoản. Xoá là mất hẳn mọi dữ liệu đi kèm.</li></>}
       <li>Như mọi trang web, máy chủ Vercel nhận địa chỉ mạng và loại trình duyệt khi bạn mở trang.</li>
     </ul>
     <h2 id="dieu-khoan">Điều khoản</h2>
     <ul>
-      <li>Bạn được dùng miễn phí cho việc riêng lẫn việc công ty.</li>
+      <li>Mọi công cụ và mẫu được dùng miễn phí cho việc riêng lẫn việc công ty. Riêng file Excel làm theo yêu cầu có phí, tính theo báo giá mà bạn đã đồng ý.</li>
       <li>Hãy mở lại file kết quả và đọc kỹ trước khi ký, nộp hoặc gửi đi. Giữ bản gốc cho tới khi chắc chắn bản mới đúng.</li>
       <li>Mẫu hợp đồng, quyết định, đơn từ là bản tham khảo, không thay cho tư vấn pháp lý.</li>
       <li>Không dùng công cụ để làm giả giấy tờ, chữ ký, con dấu của người khác hoặc sửa tài liệu mà bạn không có quyền.</li>

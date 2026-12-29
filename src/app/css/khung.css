@@ -6,7 +6,7 @@
 .brand b { display: block; font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.12; } .brand span span { display: block; font-size: .8125rem; line-height: 1.3; color: #d6e0fa; white-space: nowrap; margin-top: 1px; }
 .top .find { flex: 1; max-width: 640px; }
 .nav { display: flex; align-items: center; gap: 4px; margin-left: auto; } .nav a { color: #fff; padding: 9px 13px; border-radius: var(--r); white-space: nowrap; font-weight: 500; } .nav a:hover { background: rgba(255, 255, 255, .14); text-decoration: none; } .nav a[aria-current=page] { background: rgba(255, 255, 255, .18); }
-.nav .tai { display: flex; align-items: center; gap: 7px; margin-right: 6px; } .nav .vao { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255, 255, 255, .5); } .nav .vao span { max-width: 130px; overflow: hidden; text-overflow: ellipsis; } .top :focus-visible { outline-color: var(--mark); }
+.nav .dv { display: flex; align-items: center; gap: 7px; margin-right: 4px; } .nav .dv .bt { width: 18px; height: 18px; } .nav .tai { display: flex; align-items: center; gap: 7px; margin-right: 6px; } .nav .vao { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255, 255, 255, .5); } .nav .vao span { max-width: 130px; overflow: hidden; text-overflow: ellipsis; } .top :focus-visible { outline-color: var(--mark); }
 
 .find { position: relative; color: var(--ink); }
 .find input { width: 100%; height: 46px; border: 0; border-radius: 10px; padding: 0 76px 0 46px; background: #fff; } .find input::-webkit-search-cancel-button { display: none; }
@@ -39,11 +39,10 @@
 /* Thanh dưới trên điện thoại */
 .day { display: none; }
 
-@media (min-width: 1080px) { .nav a.rong { display: none; } }
 @media (max-width: 1079px) { .khung { grid-template-columns: minmax(0, 1fr); } .menu { display: none; } .brand { min-width: 0; } .top > div { gap: 18px; padding: 0 20px; } .foot > div { grid-template-columns: 1fr 1fr; } }
-/* Máy tính bảng và điện thoại: bốn mục chính nằm ở thanh dưới */
-@media (max-width: 980px) {
-  .nav a.rong { display: none; } .co-day .foot > div { padding-bottom: 92px; } .co-day .cafe { bottom: calc(82px + env(safe-area-inset-bottom)); } .toast { bottom: 84px; }
+/* Hết chỗ cho menu trái thì năm mục chính nằm ở thanh dưới */
+@media (max-width: 1079px) {
+  html:has(.co-day) { scroll-padding-bottom: 84px; } .nav a.dv { display: none; } .co-day .foot > div { padding-bottom: 92px; } .co-day .cafe { bottom: calc(82px + env(safe-area-inset-bottom)); } .toast { bottom: 84px; }
   .day { position: fixed; left: 0; right: 0; bottom: 0; z-index: 38; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); } .day a { display: grid; justify-items: center; gap: 2px; padding: 6px 2px 5px; color: var(--soft); font-size: .75rem; border-radius: var(--r); line-height: 1.2; } .day a:hover { text-decoration: none; } .day a[aria-current] { color: var(--pen); font-weight: 600; background: var(--pen-l); } .day .bt { width: 22px; height: 22px; }
 }
 @media (max-width: 760px) {

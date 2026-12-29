@@ -2,7 +2,7 @@
 import { hasCloud, rest } from './supabase';
 /* Đếm ẩn danh theo ngày để biết công cụ nào hữu ích, công cụ nào hay lỗi. Trình duyệt tự xếp loại rồi chỉ gửi tên nhóm
    ("khách mới", "điện thoại", "tới từ Google"); không gửi mã nhận ra ai, tên file hay nội dung nào của người dùng. */
-export type LoaiSo = 'xong' | 'loi' | 'tim' | 'ca_phe' | 'cai_app';
+export type LoaiSo = 'xong' | 'loi' | 'tim' | 'ca_phe' | 'cai_app' | 'dich_vu';
 type Loai = LoaiSo | 'khach' | 'may' | 'nguon' | 'gio';
 const LO = 8, CHO = 1200, KHACH = 'wt:khach', BO = 'wt:khong-dem';
 /** Trình duyệt tự động, máy dò của công cụ tìm kiếm. Bỏ qua chữ "ubot" kẻo nhầm điện thoại CUBOT */

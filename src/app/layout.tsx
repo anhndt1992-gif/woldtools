@@ -6,6 +6,7 @@ import CaPhe from '@/components/CaPhe';
 import Day from '@/components/Day';
 import Head, { Brand } from '@/components/Head';
 import Menu from '@/components/Menu';
+import { DV } from '@/lib/dich-vu';
 import { SITE } from '@/lib/site';
 import { hasCloud } from '@/lib/supabase';
 import { GROUPS } from '@/tools/registry';
@@ -25,7 +26,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <footer className="foot"><div>
       <div><Brand /><p>File của bạn được xử lý ngay trên máy bạn, không tải lên máy chủ. Đóng trang là hết.</p></div>
       <Cot ten="Công cụ" hai l={GROUPS.map((g) => [`/nhom/${g.id}`, g.name])} />
-      <Cot ten="Dùng nhiều" l={[['/mau', 'Mẫu Word, Excel'], ['/so-tay', 'Sổ tay'], ['/tai-app', 'Tải app về máy'], ['/cong-cu', 'Tất cả công cụ']]} />
+      <Cot ten="Dùng nhiều" l={[['/mau', 'Mẫu Word, Excel'], ['/so-tay', 'Sổ tay'], ['/tai-app', 'Tải app về máy'], ['/cong-cu', 'Tất cả công cụ'], [DV.duong, 'Nhờ làm file Excel']]} />
       <Cot ten="WoldTools" l={[['/gioi-thieu', 'Giới thiệu'], ['/gioi-thieu#bao-mat', 'Bảo mật'], ['/gioi-thieu#dieu-khoan', 'Điều khoản'], ...(hasCloud ? [['/gop-y', 'Góp ý, báo lỗi'] as [string, string]] : []), ['/ung-ho', 'Mời cà phê']]} />
     </div></footer><CaPhe /><CaiAppNen /><Day /></body></html>;
 }

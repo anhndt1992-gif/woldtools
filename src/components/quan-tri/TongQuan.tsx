@@ -7,7 +7,7 @@ import { BT } from '../BT';
 import { BieuCot, Khoi, Thanh } from './BieuDo';
 import { bangCongCu, gioDong, hayLoi, nenDeY, nhom, so, theoNgay, tomTat, tongKy, tuKhoa, type SoLieu, type SoSanh } from './phan-tich';
 export const SS = ({ s }: { s: SoSanh }) => <span className="ss">{s.huong && <BT id={s.huong === 'tang' ? 'u-tang' : 'u-giam'} />}{s.chu}</span>;
-export default function TongQuan({ d, sang }: { d: SoLieu; sang: (tab: string) => void }) {
+export default function TongQuan({ d, sang, phieu }: { d: SoLieu; sang: (tab: string) => void; /** phiếu làm file Excel chưa trả lời */ phieu: number }) {
   const t = tongKy(d), l = bangCongCu(d), n = nenDeY(d, (q) => search(q, 1).length > 0), dung = l.filter((x) => x.so).slice(0, 6), loi = hayLoi(d).slice(0, 6), itLoi = l.reduce((a, x) => a + x.loi, 0), tim = tuKhoa(d), nguon = nhom(d, 'nguon'), cp = new Map(nhom(d, 'ca_phe').map((x) => [x.k, x.so])), app = new Map(nhom(d, 'cai_app').map((x) => [x.k, x.so])), luot = theoNgay(d, 1), khach = theoNgay(d, 2), chuaDem = !d.dau.so, tuan = d.ky > 31;
   const [bo, setBo] = useState(true); useEffect(() => setBo(boMayNay()), []); const them = (tab: string) => <button type="button" className="link small" onClick={() => sang(tab)}>Xem hết</button>;
   return <div className="qt">
@@ -20,8 +20,8 @@ export default function TongQuan({ d, sang }: { d: SoLieu; sang: (tab: string) =
       <div><span>Tài khoản mới</span><b>{so(t.tk)}</b><span className="ss">tất cả {so(d.tong.tai_khoan)}</span></div>
     </div>
     <section className="deY"><h2>Nên để ý</h2>
-      {n.l.length > 0 && <ul>{n.l.slice(0, 7).map((x) => <li key={x.ma} className={x.muc}><span className="o"><BT id={x.bt} /></span><div><b>{x.muc === 'gap' && <span className="sr">Cần làm sớm: </span>}{x.chu}</b><p>{x.lam}</p></div>{x.nut && (x.nut[1][0] === '#' ? <button type="button" className="btn alt sm" onClick={() => sang(x.nut![1].slice(1))}>{x.nut[0]}</button> : <Link className="btn alt sm" href={x.nut[1]} prefetch={false}>{x.nut[0]}</Link>)}</li>)}</ul>}
-      {n.thieu ? <p className="soft">{t.luot ? `Kỳ này mới có ${so(t.luot)} lượt mở công cụ.` : 'Kỳ này chưa có lượt mở công cụ nào.'} Phải từ 100 lượt trở lên thì nhận xét mới đáng tin, nên tạm thời chưa đưa ra lời khuyên nào từ số liệu.</p> : !n.l.length && <p className="soft">Không có gì bất thường trong kỳ này.</p>}
+      {(n.l.length > 0 || phieu > 0) && <ul>{phieu > 0 && <li className="gap"><span className="o"><BT id="pdf-sang-excel" /></span><div><b><span className="sr">Cần làm sớm: </span>{phieu} phiếu làm file Excel chưa trả lời</b><p>Khách đang chờ báo giá. Mở phiếu để nhắn Zalo với câu soạn sẵn.</p></div><button type="button" className="btn alt sm" onClick={() => sang('excel')}>Mở phiếu</button></li>}{n.l.slice(0, 7).map((x) => <li key={x.ma} className={x.muc}><span className="o"><BT id={x.bt} /></span><div><b>{x.muc === 'gap' && <span className="sr">Cần làm sớm: </span>}{x.chu}</b><p>{x.lam}</p></div>{x.nut && (x.nut[1][0] === '#' ? <button type="button" className="btn alt sm" onClick={() => sang(x.nut![1].slice(1))}>{x.nut[0]}</button> : <Link className="btn alt sm" href={x.nut[1]} prefetch={false}>{x.nut[0]}</Link>)}</li>)}</ul>}
+      {n.thieu ? <p className="soft">{t.luot ? `Kỳ này mới có ${so(t.luot)} lượt mở công cụ.` : 'Kỳ này chưa có lượt mở công cụ nào.'} Phải từ 100 lượt trở lên thì nhận xét mới đáng tin, nên tạm thời chưa đưa ra lời khuyên nào từ số liệu.</p> : !n.l.length && !phieu && <p className="soft">Không có gì bất thường trong kỳ này.</p>}
     </section>
     <div className="hai-bdo">
       {luot.length ? <BieuCot ten={`Lượt dùng công cụ mỗi ${tuan ? 'tuần' : 'ngày'}`} donVi="lượt" o={luot} dong={tuan ? 'Tuần' : 'Ngày'} /> : <Khoi ten={`Lượt dùng công cụ mỗi ${tuan ? 'tuần' : 'ngày'}`} trong="Chưa có lượt nào. Có người mở công cụ thì biểu đồ sẽ hiện ở đây." />}
