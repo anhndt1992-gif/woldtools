@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nenDeY, soSanh, theoNgay, tomTat, tongKy, tuKhoa, type SoLieu } from '@/components/quan-tri/phan-tich';
 import { addDays } from '@/lib/dates';
-const { gui, may } = vi.hoisted(() => ({ gui: vi.fn((..._a: unknown[]) => Promise.reject(new Error('mất mạng'))), may: { hasCloud: true } }));
+const { gui, may } = vi.hoisted(() => ({ gui: vi.fn((..._a: unknown[]): Promise<{ ok: boolean }> => Promise.reject(new Error('mất mạng'))), may: { hasCloud: true } }));
 vi.mock('@/lib/supabase', () => ({ get hasCloud() { return may.hasCloud; }, rest: gui }));
 
 const NAY = '2026-12-28', goc = (o: Partial<SoLieu> = {}): SoLieu => ({ hom_nay: NAY, ky: 7, tu: addDays(NAY, -6), dau: { mo: '2026-01-01', so: '2026-01-01' }, ngay: [], cong_cu: [], nhom: [], thu: [], gop_y: [], tai_khoan: [], tong: { tai_khoan: 1, moi: 0, muc: 0, gop_y: 0, mb: 10 }, ...o });
