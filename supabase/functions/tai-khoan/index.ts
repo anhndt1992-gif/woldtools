@@ -1,5 +1,7 @@
-// Việc cần khoá bí mật: mở tài khoản, tự xoá tài khoản, và ba việc của quản trị viên.
+// Việc cần khoá bí mật: mở tài khoản, quên mật khẩu, tự xoá tài khoản, và các việc của quản trị viên.
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import nodemailer from 'npm:nodemailer@11.4.1';
+import { gonMa, type Thu, thuDatLai, thuThu } from './thu.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY: string = (() => { try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default ?? ''; } catch { return ''; } })() || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -13,13 +15,14 @@ type Vao = Record<string, unknown>;
 /** Địa chỉ mạng chỉ dùng dạng băm để đếm số lần gọi */
 async function may(r: Request) {
   const ip = r.headers.get('cf-connecting-ip') ?? (r.headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`woldtools:${ip}`));
-  return [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
+  return bam(ip);
 }
+const bam = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`woldtools:${s}`)))].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
 async function quaHan(khoa: string, so: number, phut: number) {
   const { data, error } = await db.rpc('qua_han', { p_khoa: khoa, p_so: so, p_phut: phut });
   if (error) throw error; return data === true;
 }
+const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]{2,}$/, HET = 'Liên kết này đã hết hạn hoặc đã dùng rồi. Bấm Quên mật khẩu để nhận thư mới.';
 const YEU = /^(.)\1+$|^(12345678|123456789|1234567890|87654321|11223344|matkhau|password|qwertyui|iloveyou|abc12345|anhyeuem)/i;
 function kiemMatKhau(mk: string, email: string) {
   if (mk.length < 8) throw new Loi('Mật khẩu cần ít nhất 8 ký tự.');
@@ -43,6 +46,21 @@ async function doiTuong(id: unknown) {
   if (error) throw error; if (!data) throw new Loi('Không tìm thấy tài khoản này.', 404);
   if (data.vai_tro === 'quan_tri') throw new Loi('Không đổi được tài khoản quản trị ở đây.', 403); return id;
 }
+/** Mã ứng dụng Gmail nằm trong phần Secrets của Supabase. Chưa có thì mọi yêu cầu quên mật khẩu chuyển cho quản trị viên như cũ. */
+const maGmail = () => gonMa(Deno.env.get('GMAIL_APP_PASSWORD'));
+const noi = (user = '', pass = '') => nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000, ...(pass ? { auth: { user, pass } } : {}) });
+/** Gửi bằng Gmail của quản trị viên. Mã chỉ mở được đúng hộp thư đã tạo ra nó, nên hộp nào gửi được lần trước thì thử trước. */
+async function guiThu(toi: string, thu: Thu) {
+  const ma = maGmail(); if (!ma) throw new Error('chua_co_ma');
+  const { data, error } = await db.from('ho_so').select('id').eq('vai_tro', 'quan_tri').eq('khoa', false).limit(5); if (error) throw error;
+  const hop = (await Promise.all(data.map((h) => db.auth.admin.getUserById(h.id)))).flatMap((x) => (x.data.user?.email ? [{ id: x.data.user.id, mail: x.data.user.email, luc: Number(x.data.user.app_metadata?.gui_thu ?? 0) }] : [])).sort((a, b) => b.luc - a.luc);
+  for (const h of hop) {
+    try { await noi(h.mail, ma).sendMail({ from: { name: 'WoldTools', address: h.mail }, to: { name: '', address: toi }, ...thu, headers: { 'Auto-Submitted': 'auto-generated' } }); }
+    catch (e) { if ((e as { code?: string }).code === 'EAUTH') continue; throw e; }
+    if (!h.luc || h !== hop[0]) await db.auth.admin.updateUserById(h.id, { app_metadata: { gui_thu: Date.now() } }); return h.mail;
+  }
+  throw new Error('sai_ma');
+}
 function matKhauTam() {
   const A = 'abcdefghjkmnpqrstuvwxyz23456789', o: string[] = [];
   while (o.length < 12) for (const x of crypto.getRandomValues(new Uint8Array(24))) if (x < 248 && o.length < 12) o.push(A[x % 31]);
@@ -52,7 +70,7 @@ function matKhauTam() {
 const VIEC: Record<string, (r: Request, b: Vao) => Promise<unknown>> = {
   async dang_ky(r, b) {
     const email = String(b.email ?? '').trim().toLowerCase(), mk = String(b.mat_khau ?? ''), ten = String(b.ten ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    if (email.length > 200 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]{2,}$/.test(email)) throw new Loi('Email chưa đúng.');
+    if (email.length > 200 || !EMAIL.test(email)) throw new Loi('Email chưa đúng.');
     kiemMatKhau(mk, email);
     if (await quaHan(`dk:${await may(r)}`, 5, 60) || await quaHan('dk', 300, 1440)) throw new Loi('Đang có nhiều lượt đăng ký quá. Thử lại sau một giờ nhé.', 429);
     const { error } = await db.auth.admin.createUser({ email, password: mk, email_confirm: true, user_metadata: { ten } });
@@ -61,6 +79,38 @@ const VIEC: Record<string, (r: Request, b: Vao) => Promise<unknown>> = {
     if (error.code === 'weak_password') throw new Loi('Mật khẩu này dễ đoán quá, chọn mật khẩu khác giúp nhé.');
     if (error.code === 'validation_failed' || error.code === 'email_address_invalid') throw new Loi('Email chưa đúng.');
     throw error;
+  },
+  /** thu: true là đã lo bằng thư (hoặc email không có tài khoản, không nói rõ). thu: false thì trang web chuyển yêu cầu cho quản trị viên. */
+  async quen_mat_khau(r, b) {
+    const email = String(b.email ?? '').trim().toLowerCase(); if (email.length > 200 || !EMAIL.test(email)) throw new Loi('Email chưa đúng.');
+    if (!maGmail()) return { thu: false };
+    if (await quaHan(`quen:${await may(r)}`, 6, 60) || await quaHan(`quen:${await bam(email)}`, 3, 60)) throw new Loi('Bạn đã gửi nhiều lần. Xem lại hộp thư, cả mục Thư rác, hoặc đợi một giờ rồi thử lại.', 429);
+    // Gmail cho khoảng 500 thư một ngày. Gần hết thì để quản trị viên lo.
+    if (await quaHan('quen', 300, 1440)) return { thu: false };
+    const { data, error } = await db.auth.admin.generateLink({ type: 'recovery', email });
+    if (error) { if (error.code === 'user_not_found' || error.status === 404) return { thu: true }; throw error; }
+    const { data: h, error: e2 } = await db.from('ho_so').select('ten,khoa').eq('id', data.user.id).maybeSingle(); if (e2) throw e2;
+    if (!h || h.khoa) return { thu: true };
+    try { await guiThu(email, thuDatLai(data.properties.hashed_token, h.ten)); return { thu: true }; }
+    catch (e) { console.error('Không gửi được thư:', (e as { code?: string }).code ?? '', (e as Error).message); return { thu: false }; }
+  },
+  async dat_mat_khau_moi(r, b) {
+    const ma = String(b.ma ?? ''), mk = String(b.mat_khau ?? ''); if (!/^[\w-]{20,200}$/.test(ma)) throw new Loi(HET, 410);
+    // Kiểm mật khẩu trước, vì mã chỉ dùng được một lần
+    kiemMatKhau(mk, ' '); if (await quaHan(`dat:${await may(r)}`, 15, 60)) throw new Loi('Thử nhiều lần quá. Đợi một giờ rồi làm lại.', 429);
+    const { data, error } = await moi().auth.verifyOtp({ token_hash: ma, type: 'recovery' });
+    if (error?.code === 'user_banned') throw new Loi('Tài khoản đang bị khoá.', 403);
+    if (error && (error.status ?? 500) >= 500) throw error;
+    if (error || !data.user?.email) throw new Loi(HET, 410);
+    const { error: e2 } = await db.auth.admin.updateUserById(data.user.id, { password: mk });
+    if (e2) throw e2.code === 'weak_password' ? new Loi('Mật khẩu này dễ đoán quá. Bấm Quên mật khẩu để nhận thư mới rồi chọn mật khẩu khác.') : e2;
+    await db.rpc('dang_xuat_het', { p_id: data.user.id }); return { email: data.user.email };
+  },
+  async thu_gui(r) {
+    const n = await nguoiGoi(r, true); if (await quaHan(`thu:${n.id}`, 10, 60)) throw new Loi('Thử nhiều lần quá. Đợi một giờ rồi làm lại.', 429);
+    if (!maGmail()) { await noi().verify(); return { co_ma: false }; }
+    try { return { co_ma: true, tu: await guiThu(n.email, thuThu()), toi: n.email }; }
+    catch (e) { if ((e as Error).message === 'sai_ma') throw new Loi('Gmail không nhận mã này. Tạo mã ứng dụng mới bằng đúng một trong các email quản trị rồi dán lại.', 409); throw e; }
   },
   async xoa_tai_khoan(r, b) {
     const n = await nguoiGoi(r); if (n.quanTri) throw new Loi('Tài khoản quản trị không tự xoá được ở đây.', 403);

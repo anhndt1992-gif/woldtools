@@ -62,6 +62,8 @@ Lương tối thiểu, lương cơ sở, giảm trừ gia cảnh, thuế suất 
 
 Bảng và quyền nằm trong `supabase/migrations`, áp theo thứ tự tên file. `tests/db.test.ts` dựng một Postgres tạm trong bộ nhớ, áp đủ các file này rồi thử quyền của khách, người dùng và quản trị viên.
 
+Thư quên mật khẩu do hàm `tai-khoan` gửi qua Gmail của quản trị viên (cổng 465, vì Supabase chặn 25 và 587). Mã ứng dụng Gmail để ở Supabase, mục Edge Functions, Secrets, tên `GMAIL_APP_PASSWORD`. Chưa có mã hoặc Gmail từ chối thì yêu cầu tự chuyển vào tab Góp ý của trang quản trị. Kiểm bằng nút "Gửi thư thử cho tôi" ở tab Tài khoản.
+
 Đăng ký tài khoản đi qua hàm `tai-khoan` vì phần tự đăng ký của Supabase đã tắt. Quyền quản trị được gán trong bảng `ho_so`; người dùng không tự đổi được.
 
 ## Đưa lên mạng
