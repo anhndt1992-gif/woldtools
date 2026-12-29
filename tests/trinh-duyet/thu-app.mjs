@@ -8,9 +8,9 @@ const LOI = /Failed to load resource|Failed to fetch|net::ERR|HTTP 503|network e
 
 /** Cửa trung gian đứng trước web: cắt mạng, làm chậm, đổi nội dung sw.js, giả bản web mới */
 async function cua(fn) {
-  const c = { mang: 'co', sw: (s) => s, html: (s) => s, /** đặt mã trong static/immutable/ như trên Vercel */ vercel: false }, g = new URL(BASE);
+  const c = { mang: 'co', sw: (s) => s, html: (s) => s, /** đặt mã trong static/immutable/ như trên Vercel */ vercel: false, dem: 0 }, g = new URL(BASE);
   const s = http.createServer((q, r) => {
-    if (c.mang === 'dut') return q.socket.destroy();
+    if (c.mang === 'dut' || (c.mang === 'chap' && ++c.dem % 25 === 0)) return q.socket.destroy();
     const di = () => { const p = http.request({ host: g.hostname, port: g.port, path: c.vercel ? q.url.replace('/static/immutable/', '/static/') : q.url, method: q.method, headers: { ...q.headers, host: g.host, 'accept-encoding': 'identity', 'if-none-match': '', 'if-modified-since': '' } }, (x) => {
       const vc = (f) => (s) => f(s).replace(/static\/(chunks|media)\//g, 'static/immutable/$1/'), laMa = c.vercel && /javascript|css|x-component/.test(x.headers['content-type']) && q.url !== '/sw.js', sua = q.url === '/sw.js' ? c.sw : /text\/html/.test(x.headers['content-type']) ? (c.vercel ? vc(c.html) : c.html) : laMa ? vc((s) => s) : null; if (!sua) { r.writeHead(x.statusCode, x.headers); x.pipe(r); return; }
       const b = []; x.on('data', (d) => b.push(d)).on('end', () => { const h = { ...x.headers }; delete h['content-length']; delete h.etag; r.writeHead(x.statusCode, h); r.end(sua(Buffer.concat(b).toString('utf8'))); });
@@ -72,8 +72,8 @@ thu('/gioi-thieu', 'sw.js mới dọn bản cũ, chỉ nhận quyền khi đư�
   await p.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); }); await cho(async () => !Object.keys(await kho(p)).some((n) => /^wt-(trang|ma)/.test(n)), 'chưa gỡ sạch'); await cho(() => p.evaluate(async () => !(await navigator.serviceWorker.getRegistrations()).length), 'chưa huỷ đăng ký');
 }));
 
-for (const [ten, vercel] of [['', false], [' (mã đặt như trên Vercel)', true]]) thu('/tai-app', `lưu sẵn rồi mất mạng: công cụ chưa từng mở vẫn chạy${ten}`, (t) => cua(async (c) => {
-  const p = t.page; c.vercel = vercel; await p.goto(`${c.url}/tai-app`); await p.evaluate(() => localStorage.setItem('wt:sw', '1')); await p.reload(); await t.btn('Lưu sẵn vào máy'); await t.see(/Đã lưu xong/, 120000); const mb = await p.evaluate(async () => { let n = 0; for (const k of await caches.keys()) { const o = await caches.open(k); for (const q of await o.keys()) n += (await (await o.match(q)).blob()).size; } return n / 1048576; }); console.log(`        phần lưu sẵn: ${mb.toFixed(1)} MB (số ghi trên trang /tai-app là số tải về đã nén)`);
+for (const [ten, vercel, mang] of [['', false, 'co'], [' (mã đặt như trên Vercel)', true, 'co'], [' (mạng chập chờn)', true, 'chap']]) thu('/tai-app', `lưu sẵn rồi mất mạng: công cụ chưa từng mở vẫn chạy${ten}`, (t) => cua(async (c) => {
+  const p = t.page; c.vercel = vercel; await p.goto(`${c.url}/tai-app`); await p.evaluate(() => localStorage.setItem('wt:sw', '1')); await p.reload(); await p.waitForLoadState('networkidle'); c.mang = mang; await t.btn('Lưu sẵn vào máy'); await t.see(/Đã lưu xong/, 120000); const mb = await p.evaluate(async () => { let n = 0; for (const k of await caches.keys()) { const o = await caches.open(k); for (const q of await o.keys()) n += (await (await o.match(q)).blob()).size; } return n / 1048576; }); console.log(`        phần lưu sẵn: ${mb.toFixed(1)} MB (số ghi trên trang /tai-app là số tải về đã nén)`);
   c.mang = 'dut'; await p.goto(`${c.url}/cong-cu/pdf-sang-anh`); await t.up('phu-luc.pdf'); await t.btn('Xuất ảnh'); ok((await t.outs()).length > 0, 'không đổi được PDF sang ảnh');
   await p.goto(`${c.url}/mau/hop-dong-lao-dong`); has(await t.text(), 'Hợp đồng');
 }), { loi: LOI, ms: 240000 });

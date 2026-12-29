@@ -2,7 +2,7 @@
 // Bấm "Lưu sẵn vào máy", ngắt mạng thật của trình duyệt rồi mở các công cụ. Vercel đặt file mã khác máy ở nhà nên phải thử trên web thật.
 import { chromium } from 'playwright-core';
 const B = process.env.BASE, br = await chromium.launch({ channel: 'chrome', headless: true }), c = await br.newContext({ locale: 'vi-VN', acceptDownloads: true }), p = await c.newPage(); const er = []; p.on('pageerror', (e) => er.push(e.message));
-await p.goto(B + '/tai-app'); await p.evaluate(() => localStorage.setItem('wt:sw', '1')); await p.reload(); await p.getByRole('button', { name: 'Lưu sẵn vào máy' }).click(); await p.getByText(/Đã lưu xong/).waitFor({ timeout: 180000 });
+await p.goto(B + '/tai-app'); await p.evaluate(() => localStorage.setItem('wt:sw', '1')); await p.reload(); await p.getByRole('button', { name: 'Lưu sẵn vào máy' }).click(); await p.locator('.ta-luu .msg').waitFor({ timeout: 180000 }); const bao = await p.locator('.ta-luu .msg').innerText(); console.log(bao); if (!/Đã lưu xong/.test(bao)) process.exit(1);
 const l = await p.evaluate(async () => { const o = []; for (const k of await caches.keys()) { const x = await caches.open(k); for (const q of await x.keys()) { const r = await x.match(q); o.push([k, new URL(q.url).host.includes('jsdelivr') ? q.url : new URL(q.url).pathname, (await r.blob()).size, r.type]); } } return o; });
  const g = {}; for (const [k, , s] of l) { g[k] ??= [0, 0]; g[k][0]++; g[k][1] += s / 1048576; } console.log(B, g);
 await c.setOffline(true);
