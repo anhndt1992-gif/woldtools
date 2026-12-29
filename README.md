@@ -32,6 +32,8 @@ node tests/trinh-duyet/quet-man-hinh.mjs    # mọi trang ở 6 khổ màn hình
 
 `chay.mjs` nhận thêm một biểu thức để lọc, ví dụ `node tests/trinh-duyet/chay.mjs "gop-pdf|nen-pdf"`. Vòng đời tài khoản có phép thử riêng ở `tests/trinh-duyet/tai-khoan.mjs`; nó ghi vào cơ sở dữ liệu thật rồi tự dọn nên không nằm trong lượt chạy chung.
 
+Đưa lên web xong thì chạy thêm `BASE=https://woldtools.vercel.app node tests/trinh-duyet/ngoai-tuyen.mjs`: lưu sẵn vào máy, ngắt mạng rồi mở công cụ. Vercel đặt file mã ở thư mục khác với bản chạy ở máy nên phần này phải thử trên web thật.
+
 ## Cấu trúc
 
 | Chỗ | Có gì |

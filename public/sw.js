@@ -24,8 +24,8 @@ const khoa = (u) => u.origin + (u.pathname.replace(/\/+$/, '') || '/');
 const json = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
 const laHtml = (r) => /text\/html/.test(r.headers.get('content-type') ?? '');
 const tot = (r) => r.status === 200 && !r.redirected && (r.type === 'basic' || r.type === 'cors');
-/** Mã, phông, kiểu chữ mà một đoạn HTML, JS hay CSS nhắc tới */
-const quet = (s) => new Set(Array.from(s.replace(/<script[^>]*nomodule[^>]*>/gi, '').matchAll(/(?:static\/|\.\.\/)(chunks|css|media)\/([\w.~-]+\.\w+)/g), (m) => `${GOC}/_next/static/${m[1]}/${m[2]}`));
+/** Mã, phông, kiểu chữ mà một đoạn HTML, JS hay CSS nhắc tới. Trên Vercel các file này nằm trong static/immutable/, chạy ở máy thì nằm thẳng trong static/ */
+const quet = (s, tu = GOC) => new Set(Array.from(s.replace(/<script[^>]*nomodule[^>]*>/gi, '').matchAll(/(static\/|\.\.\/)((?:[\w-]+\/)?(?:chunks|css|media)\/[\w.~-]+\.\w+)/g), (m) => (m[1] === '../' ? new URL(m[0], tu).href : `${GOC}/_next/static/${m[2]}`)));
 /** Mã bản dựng Next ghi ở cuối gói dữ liệu gốc của trang */
 const banDung = (s) => /\\"b\\":\\"([\w-]{6,40})\\"\}\\n"/.exec(s)?.[1] ?? '';
 
@@ -111,15 +111,16 @@ const giu = async (ten, k, r) => { if (!(await cat(ten, k, r))) throw new Error(
 const luuMa = (k) => mot(k, async () => {
   let r = await tim(MA, k), n = 0;
   if (!r) { r = await fetch(k); if (r.status === 404) return 0; if (!tot(r)) throw new Error(String(r.status)); if (laHtml(r)) return 0; const b = await r.clone().blob(); n = b.size; await giu(MA, k, r.clone()); }
-  return /\.(js|css)$/.test(k) ? n + await luuHet(quet(await r.text())) : n;
+  return /\.(js|css)$/.test(k) ? n + await luuHet(quet(await r.text(), k)) : n;
 });
 /** Mỗi file chỉ đi một lần; hai file gọi vòng nhau thì không chờ nhau */
 async function luuHet(l) { const moi = [...l].filter((k) => !dang.has(k)); return (await Promise.all(moi.map(luuMa))).reduce((a, b) => a + b, 0); }
 async function luuTrang(k, l) {
   if (luot !== l) { luot = l; dang = new Map(); }
   const r = await lay(k); if (!laHtml(r)) return luuFile(k);
-  const s = await r.text(); if (!(await catTrang(k, r, s))) throw new Error('het-cho');
-  return s.length + await luuHet(quet(s));
+  const s = await r.text(), ma = quet(s); if (!ma.size) throw new Error('ma'); // thà báo chưa lưu được còn hơn báo xong mà mất mạng không mở nổi
+  if (!(await catTrang(k, r, s))) throw new Error('het-cho');
+  return s.length + await luuHet(ma);
 }
 async function luuFile(k) { if (await tim(MA, k)) return 0; const r = await lay(k), n = (await r.clone().blob()).size; await giu(MA, k, r); return n; }
 async function viecLuu(q, u) {
@@ -136,9 +137,10 @@ async function don() {
   try {
     await gioiHan(TRANG, TOI_DA);
     const t = await caches.open(TRANG), m = await caches.open(MA), can = new Set(), cho = [];
-    const them = (s) => { for (const x of quet(s)) if (!can.has(x)) { can.add(x); cho.push(x); } };
+    const them = (s, tu) => { for (const x of quet(s, tu)) if (!can.has(x)) { can.add(x); cho.push(x); } };
     for (const q of await t.keys()) if (q.url !== SO) them(await (await t.match(q)).text());
-    while (cho.length) { const x = cho.pop(); if (/\.(js|css)$/.test(x)) { const r = await m.match(x); if (r) them(await r.text()); } }
+    while (cho.length) { const x = cho.pop(); if (/\.(js|css)$/.test(x)) { const r = await m.match(x); if (r) them(await r.text(), x); } }
+    if (!can.size) return; // không đọc ra file mã nào là do cách đặt tên đã đổi, đừng xoá nhầm
     for (const q of await m.keys()) if (q.url.startsWith(`${GOC}/_next/static/`) && !can.has(q.url)) await m.delete(q);
   } catch { /* lần sau dọn tiếp */ }
 }
