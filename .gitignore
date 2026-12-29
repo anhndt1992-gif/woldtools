@@ -12,3 +12,5 @@ tests/out/
 
 # file sinh ra khi thử
 tests/trinh-duyet/.tam/
+
+.vitest/

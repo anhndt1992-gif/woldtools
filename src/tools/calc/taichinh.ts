@@ -83,12 +83,12 @@ export const taichinh: Record<string, Calc> = {
   },
   'khau-hao-tai-san': {
     src: 'Thông tư 45/2013/TT-BTC',
-    fields: [{ id: 'cost', label: 'Nguyên giá', type: 'money', def: '120.000.000' }, { id: 'years', label: 'Thời gian khấu hao', type: 'number', def: '5', unit: 'năm' }, { id: 'start', label: 'Ngày đưa vào sử dụng', type: 'date', def: 'today' }, { id: 'mode', label: 'Phương pháp', type: 'select', def: 'line', options: [['line', 'Đường thẳng'], ['dec', 'Số dư giảm dần có điều chỉnh']] }],
+    fields: [{ id: 'cost', label: 'Nguyên giá', type: 'money', def: '120.000.000' }, { id: 'years', label: 'Thời gian khấu hao', type: 'number', def: '5', unit: 'năm', hint: 'Số lẻ vẫn tính đúng theo tháng: 2,5 năm là 30 tháng.' }, { id: 'start', label: 'Ngày đưa vào sử dụng', type: 'date', def: 'today' }, { id: 'mode', label: 'Phương pháp', type: 'select', def: 'line', options: [['line', 'Đường thẳng'], ['dec', 'Số dư giảm dần có điều chỉnh']] }],
     compute(v) {
-      const n = Math.round(v.years); if (!(v.cost > 0) || !(n >= 1) || n > 50) return 'Nhập nguyên giá và thời gian từ 1 đến 50 năm.';
-      const rows: (string | number)[][] = []; let left = v.cost; const k = n <= 4 ? 1.5 : n <= 6 ? 2 : 2.5;
-      for (let i = 1; i <= n; i++) { const even = left / (n - i + 1), d = v.mode === 'line' ? v.cost / n : Math.max(even, (left * k) / n), x = i === n ? left : d; left = Math.max(0, left - x); rows.push([i, `${vn(addMonths(v.start, (i - 1) * 12))}`, Math.round(x), Math.round(x / 12), Math.round(v.cost - left), Math.round(left)]); }
-      return { main: { label: v.mode === 'line' ? 'Khấu hao mỗi tháng' : 'Khấu hao mỗi tháng năm đầu', value: money(rows[0][3] as number) }, rows: [{ label: 'Khấu hao năm đầu', value: money(rows[0][2] as number) }, { label: 'Khấu hao hết vào', value: vn(addMonths(v.start, n * 12)) }], table: { head: ['Năm', 'Từ ngày', 'Khấu hao năm', 'Mỗi tháng', 'Luỹ kế', 'Còn lại'], rows, file: 'khau-hao' }, note: v.cost < 30e6 ? 'Nguyên giá dưới 30 triệu đồng thường hạch toán là công cụ dụng cụ, phân bổ tối đa 3 năm.' : undefined };
+      const N = Math.round(v.years * 12), t = N / 12, n = Math.ceil(t); if (!(v.cost > 0) || !(t >= 1) || t > 50) return 'Nhập nguyên giá và thời gian từ 1 đến 50 năm.';
+      const rows: (string | number)[][] = []; let left = v.cost; const k = t <= 4 ? 1.5 : t <= 6 ? 2 : 2.5;
+      for (let i = 1; i <= n; i++) { const rest = t - i + 1, m = Math.min(12, N - (i - 1) * 12), d = v.mode === 'line' ? v.cost / t : Math.max(left / rest, (left * k) / t), x = i === n ? left : Math.min(left, d); left = Math.max(0, left - x); rows.push([i, `${vn(addMonths(v.start, (i - 1) * 12))}`, Math.round(x), Math.round(x / m), Math.round(v.cost - left), Math.round(left)]); }
+      return { main: { label: v.mode === 'line' ? 'Khấu hao mỗi tháng' : 'Khấu hao mỗi tháng năm đầu', value: money(rows[0][3] as number) }, rows: [{ label: 'Khấu hao năm đầu', value: money(rows[0][2] as number) }, { label: 'Khấu hao hết vào', value: vn(addMonths(v.start, N)) }], table: { head: ['Năm', 'Từ ngày', 'Khấu hao năm', 'Mỗi tháng', 'Luỹ kế', 'Còn lại'], rows, file: 'khau-hao' }, note: v.cost < 30e6 ? 'Nguyên giá dưới 30 triệu đồng thường hạch toán là công cụ dụng cụ, phân bổ tối đa 3 năm.' : undefined };
     },
   },
   'lai-cham-thanh-toan': {
@@ -97,7 +97,7 @@ export const taichinh: Record<string, Calc> = {
     compute(v) {
       if (!isISO(v.due) || !isISO(v.pay) || !(v.p > 0)) return 'Nhập đủ số tiền và hai ngày.';
       const n = Math.max(0, diffDays(v.due, v.pay)), i = (v.p * v.rate * n) / 36500;
-      return { main: { label: 'Tiền lãi chậm trả', value: money(i) }, rows: [{ label: 'Số ngày chậm', value: `${n} ngày` }, { label: 'Tổng phải trả', value: money(v.p + i), strong: true }], words: readMoney(v.p + i), note: v.rate > 20 ? 'Lãi vay dân sự vượt 20%/năm thì phần vượt không có hiệu lực.' : undefined };
+      return { main: { label: 'Tiền lãi chậm trả', value: money(i) }, rows: [{ label: 'Số ngày chậm', value: `${n} ngày` }, { label: 'Tổng phải trả', value: money(v.p + i), strong: true }], words: readMoney(i), note: v.rate > 20 ? 'Lãi vay dân sự vượt 20%/năm thì phần vượt không có hiệu lực.' : undefined };
     },
   },
   'chia-tien-nhom': {

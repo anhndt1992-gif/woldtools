@@ -1,0 +1,7 @@
+/* Phông cho file xuất ra và phần in ấn: chỉ in vùng .print, ẩn phần còn lại */
+.only-print { display: none; }
+@media print { body.printing > *:not(.print-root) { display: none !important; } body.printing { background: #fff; display: block; } .print-root { display: block !important; } }
+@font-face { font-family: BVP; src: url(/fonts/BeVietnamPro-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: BVP; src: url(/fonts/BeVietnamPro-Bold.ttf); font-weight: 700; font-display: swap; }
+@font-face { font-family: Tinos; src: url(/fonts/Tinos-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: Tinos; src: url(/fonts/Tinos-Bold.ttf); font-weight: 700; font-display: swap; }

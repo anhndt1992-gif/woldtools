@@ -19,7 +19,7 @@ export function ymd(a: string, b: string) {
   let m = 0; while (addMonths(a, m + 1) <= b) m++;
   return { y: Math.floor(m / 12), m: m % 12, d: diffDays(addMonths(a, m), b), months: m };
 }
-/** Ngày nghỉ lễ hưởng nguyên lương. Tết: 2 ngày trước + 3 ngày sau nếu là lịch công bố 2027, mặc định 1 trước + 4 sau. */
+/** Ngày nghỉ lễ hưởng nguyên lương. Tết: năm 2024, 2025, 2027 công bố nghỉ 2 ngày trước + 3 ngày sau, mặc định 1 trước + 4 sau. Quốc khánh 2025, 2026 nghỉ thêm 1/9, năm khác 3/9. */
 export function holidays(y: number): Record<string, string> {
   const h: Record<string, string> = {};
   const put = (s: string, n: string) => { h[s] = n; };
@@ -27,13 +27,13 @@ export function holidays(y: number): Record<string, string> {
   const tet = lunarToSolar(1, 1, y);
   if (tet) {
     const t = `${tet[2]}-${String(tet[1]).padStart(2, '0')}-${String(tet[0]).padStart(2, '0')}`;
-    const before = y === 2027 ? 2 : 1;
+    const before = [2024, 2025, 2027].includes(y) ? 2 : 1;
     for (let i = -before; i < 5 - before; i++) put(addDays(t, i), 'Tết Nguyên đán');
   }
   const gt = lunarToSolar(10, 3, y);
   if (gt) put(`${gt[2]}-${String(gt[1]).padStart(2, '0')}-${String(gt[0]).padStart(2, '0')}`, 'Giỗ Tổ Hùng Vương');
   put(`${y}-04-30`, 'Ngày Chiến thắng'); put(`${y}-05-01`, 'Quốc tế Lao động');
-  put(`${y}-09-02`, 'Quốc khánh'); put(y === 2027 ? `${y}-09-03` : y === 2026 ? `${y}-09-01` : `${y}-09-03`, 'Quốc khánh');
+  put(`${y}-09-02`, 'Quốc khánh'); put([2025, 2026].includes(y) ? `${y}-09-01` : `${y}-09-03`, 'Quốc khánh');
   if (y >= 2027) { put(`${y}-07-27`, 'Ngày Thương binh Liệt sĩ'); put(`${y}-11-24`, 'Ngày Văn hóa Việt Nam'); }
   return h;
 }

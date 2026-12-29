@@ -2,7 +2,7 @@ import { addDays, addMonths, diffDays, holidays, isISO, today, vn, weekday, work
 import { canChiDay, canChiMonth, canChiYear, jdFromDate, lunarToSolar, solarToLunar } from '@/lib/lunar';
 import { fmt, readMoney, readNumber, money } from '@/lib/number';
 import type { Calc } from './types';
-const WEEK: [string, string][] = [['mon-fri', 'Thứ hai đến thứ sáu'], ['mon-sat', 'Thứ hai đến thứ bảy'], ['mon-sat-half', 'Nghỉ chiều thứ bảy'], ['all', 'Làm cả tuần']];
+export const WEEK: [string, string][] = [['mon-fri', 'Thứ hai đến thứ sáu'], ['mon-sat', 'Thứ hai đến thứ bảy'], ['mon-sat-half', 'Nghỉ chiều thứ bảy'], ['all', 'Làm cả tuần']];
 const U: Record<string, { name: string; units: [string, string, number][] }> = {
   dai: { name: 'Chiều dài', units: [['mm', 'Milimét', 0.001], ['cm', 'Xentimét', 0.01], ['m', 'Mét', 1], ['km', 'Kilômét', 1000], ['in', 'Inch', 0.0254], ['ft', 'Feet', 0.3048], ['yd', 'Yard', 0.9144], ['mi', 'Dặm', 1609.344], ['nmi', 'Hải lý', 1852]] },
   nang: { name: 'Khối lượng', units: [['g', 'Gam', 0.001], ['kg', 'Kilôgam', 1], ['ta', 'Tạ', 100], ['tan', 'Tấn', 1000], ['lb', 'Pound', 0.45359237], ['oz', 'Ounce', 0.028349523], ['chi', 'Chỉ vàng', 0.00375], ['luong', 'Lượng (cây) vàng', 0.0375]] },

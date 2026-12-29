@@ -12,13 +12,13 @@ const OSS: [string, string, string][] = [
   ['Next.js, React', 'MIT', 'https://github.com/vercel/next.js'], ['PDF.js', 'Apache 2.0', 'https://github.com/mozilla/pdf.js'], ['pdf-lib (bản cantoo), fontkit', 'MIT', 'https://github.com/cantoo-scribe/pdf-lib'], ['Tesseract.js', 'Apache 2.0', 'https://github.com/naptha/tesseract.js'], ['MediaPipe và mẫu Selfie Segmentation', 'Apache 2.0', 'https://github.com/google-ai-edge/mediapipe'],
   ['SheetJS', 'Apache 2.0', 'https://sheetjs.com'], ['ExcelJS', 'MIT', 'https://github.com/exceljs/exceljs'], ['docx', 'MIT', 'https://github.com/dolanmiu/docx'], ['docxtemplater, PizZip', 'MIT', 'https://github.com/open-xml-templating/docxtemplater'], ['docx-preview', 'Apache 2.0', 'https://github.com/VolodymyrBaydalka/docxjs'], ['Mammoth', 'BSD 2-Clause', 'https://github.com/mwilliamson/mammoth.js'],
   ['heic-to (libheif)', 'LGPL 3.0', 'https://github.com/hoppergee/heic-to'], ['JSZip', 'MIT', 'https://github.com/Stuk/jszip'], ['jsQR', 'Apache 2.0', 'https://github.com/cozmo/jsQR'], ['node-qrcode', 'MIT', 'https://github.com/soldair/node-qrcode'], ['JsBarcode', 'MIT', 'https://github.com/lindell/JsBarcode'], ['jsdiff', 'BSD 3-Clause', 'https://github.com/kpdecker/jsdiff'], ['supabase-js', 'MIT', 'https://github.com/supabase/supabase-js'],
-  ['Phông IBM Plex Sans, Be Vietnam Pro', 'OFL 1.1', 'https://fonts.google.com'], ['Phông Tinos', 'Apache 2.0', 'https://fonts.google.com/specimen/Tinos'],
+  ['Biểu tượng Lucide', 'ISC', 'https://lucide.dev'], ['Phông IBM Plex Sans, Be Vietnam Pro', 'OFL 1.1', 'https://fonts.google.com'], ['Phông Tinos', 'OFL 1.1', 'https://fonts.google.com/specimen/Tinos'],
 ];
 export default function Page() {
   return <div className="wrap"><Crumb items={[['Trang chủ', '/'], ['Giới thiệu']]} /><article className="prose" style={{ paddingBottom: 30 }}>
     <h1>Giới thiệu WoldTools</h1>
     <p style={{ marginTop: 10 }}>WoldTools gom những việc lặt vặt của dân văn phòng vào một chỗ: {TOOLS.length} công cụ cho PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, mã QR và {MAU.length} mẫu Word, Excel tiếng Việt. Web miễn phí, không giới hạn lượt dùng, không cần cài đặt và không bắt mở tài khoản.</p>
-    <p>Hầu hết công cụ chạy được trên cả máy tính và điện thoại. Trên điện thoại, bạn có thể thêm web ra màn hình chính để mở như một ứng dụng.</p>
+    <p>Hầu hết công cụ chạy được trên cả máy tính và điện thoại. Dùng thường xuyên thì bạn <Link href="/tai-app" prefetch={false}>cài WoldTools vào máy</Link> để mở như một ứng dụng.</p>
     <h2>Số liệu lương, thuế, bảo hiểm</h2>
     <p>Mức lương, giảm trừ, biểu thuế và tỷ lệ bảo hiểm được đối chiếu với văn bản đang có hiệu lực vào ngày {vn(LAW_CHECKED)}. Dưới mỗi kết quả có ghi văn bản làm căn cứ để bạn tra lại. Kết quả dùng để ước tính; khi khai thuế, chốt sổ hay tranh chấp, hãy theo văn bản và cơ quan có thẩm quyền.</p>
     <h2 id="bao-mat">Bảo mật</h2>
@@ -26,7 +26,9 @@ export default function Page() {
     <ul>
       <li>Công cụ đọc chữ từ ảnh và tách nền tải thêm bộ nhận dạng từ kho mã nguồn mở jsDelivr ở lần đầu. Đây là tải về, ảnh của bạn không gửi đi.</li>
       <li>Công cụ vừa dùng, mục đã ghim và thông tin công ty điền trong mẫu được nhớ trên trình duyệt của bạn. Xoá dữ liệu trình duyệt là hết.</li>
-      {hasCloud && <><li>Web đếm số lượt mở từng công cụ theo ngày để biết công cụ nào cần làm tốt hơn. Chỉ đếm tên công cụ, không gắn với người dùng, không có cookie quảng cáo.</li>
+      {hasCloud && <><li>Web đếm số theo ngày để biết chỗ nào cần làm tốt hơn: lượt mở từng công cụ, giờ mở, lượt làm xong hoặc báo lỗi, khách mới hay quay lại, dùng điện thoại hay máy tính, tới từ đâu (như Google, Facebook), lượt mở bảng mời cà phê và lượt cài app. Đây là số cộng dồn, không gắn với ai, không kèm tên file hay nội dung file. Web không có cookie quảng cáo.</li>
+        <li>Từ bạn gõ ở ô tìm chỉ được ghi lại khi web chưa có công cụ đó. Từ có @, có từ 4 chữ số trở lên hoặc trông như tên file thì bị bỏ ngay trên máy bạn. Để chặn gửi dồn dập, riêng việc này máy chủ giữ một mã tính ra từ địa chỉ mạng, không đọc ngược lại được, trong khoảng 2 ngày.</li>
+        <li>Bật Không theo dõi (Do Not Track) trong trình duyệt thì web không đếm gì.</li>
         <li>Nếu bạn mở tài khoản, web lưu email, tên, mật khẩu ở dạng mã hoá một chiều và những gì bạn ghi trong Sổ tay, trên máy chủ Supabase đặt tại Seoul, Hàn Quốc. Trang quản trị không đọc được nội dung sổ tay. Dù vậy, đừng ghi mật khẩu ngân hàng hay giấy tờ mật vào đó.</li>
         <li>Bạn tự xoá được tài khoản ở trang Tài khoản. Xoá là mất hẳn mọi dữ liệu đi kèm.</li></>}
       <li>Như mọi trang web, máy chủ Vercel nhận địa chỉ mạng và loại trình duyệt khi bạn mở trang.</li>

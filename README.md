@@ -1,10 +1,10 @@
 # WoldTools
 
-Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 117 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không cần mở tài khoản.
+Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 117 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không giới hạn lượt, không cần mở tài khoản. Cài được vào điện thoại và máy tính.
 
 Web: https://woldtools.vercel.app
 
-File người dùng mở được xử lý ngay trên trình duyệt, không tải lên máy chủ. Máy chủ chỉ giữ sổ tay của người có đăng nhập, góp ý và số lượt dùng từng công cụ (không kèm danh tính).
+File người dùng mở được xử lý ngay trên trình duyệt, không tải lên máy chủ. Máy chủ chỉ giữ sổ tay của người có đăng nhập, góp ý và số liệu cộng dồn theo ngày (không kèm danh tính).
 
 ## Chạy trên máy
 
@@ -39,10 +39,16 @@ node tests/trinh-duyet/quet-man-hinh.mjs    # mọi trang ở 6 khổ màn hình
 | `src/tools/registry.ts` | Danh sách công cụ: tên, mô tả, từ khoá tìm kiếm, cách dùng. Thêm công cụ thì bắt đầu ở đây |
 | `src/tools/impl/` | Giao diện từng nhóm công cụ, chỉ tải khi mở đúng trang |
 | `src/tools/calc/` | 33 máy tính lương, thuế, tài chính, ngày giờ |
+| `src/tools/nhom.ts` | Cách chia nhỏ các nhóm đông công cụ |
+| `src/app/css/` | CSS viết tay, mỗi mảng một file. Màu, nút, ô nhập ở `nen.css` |
+| `scripts/bieu-tuong.mjs` | Chọn biểu tượng cho từng công cụ rồi gom thành một file SVG |
 | `src/lib/law.ts` | Mọi con số pháp luật, có ngày hiệu lực và văn bản nguồn |
 | `src/lib/` | Phần xử lý dùng chung: PDF, Excel, ảnh, đọc chữ, âm lịch, VietQR |
 | `src/templates/` | 28 mẫu Word và 13 mẫu Excel |
 | `src/components/so-tay/` | Sổ tay: việc cần làm, ghi chú, danh bạ, thu chi |
+| `src/components/quan-tri/` | Trang quản trị: số liệu, góp ý, tài khoản, thông báo |
+| `src/lib/so-lieu.ts` | Đếm ẩn danh theo ngày |
+| `public/sw.js` | Giúp cài web vào máy và mở được khi mất mạng |
 | `supabase/` | Bảng, quyền truy cập và hàm máy chủ `tai-khoan` |
 
 ## Khi luật thay đổi
@@ -61,4 +67,4 @@ Web chạy trên Vercel, khai báo các biến trong `.env.example`. Mỗi ngày
 
 ## Phần của người khác
 
-Phông Be Vietnam Pro và Tinos theo giấy phép SIL OFL 1.1 (`public/fonts/OFL.txt`). Bộ tách nền `public/models/selfie_segmenter.tflite` của MediaPipe theo Apache 2.0. Các thư viện nằm trong `package.json`, mỗi thư viện giữ giấy phép riêng của nó.
+Phông IBM Plex Sans, Be Vietnam Pro và Tinos theo giấy phép SIL OFL 1.1 (`public/fonts/OFL.txt`). Bộ tách nền `public/models/selfie_segmenter.tflite` của MediaPipe theo Apache 2.0. Biểu tượng lấy từ Lucide theo giấy phép ISC. Các thư viện nằm trong `package.json`, mỗi thư viện giữ giấy phép riêng của nó.

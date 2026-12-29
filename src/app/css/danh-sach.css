@@ -1,0 +1,11 @@
+/* Trang danh sách: tất cả công cụ, nhóm, theo nghề, mẫu Word Excel */
+.dau { margin-bottom: 18px; } .dau p { color: var(--soft); margin-top: 5px; max-width: 80ch; }
+.cum { margin-bottom: 34px; scroll-margin-top: calc(var(--top) + 18px); } .cum > h2, .cum > .head { margin-bottom: 13px; } .cum > .head, .after .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; } .after .head h2 { margin-bottom: 12px; }
+.cum h2 { font-size: 1.2rem; }
+.nhay { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; } .nhay a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 14px 7px 11px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); font-size: .925rem; } .nhay a:hover { border-color: var(--pen); text-decoration: none; } .nhay .bt { color: var(--pen); width: 18px; height: 18px; } .nhay a:not(:has(.bt)) { padding-left: 14px; }
+.khac { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); } .khac .nhay { margin-bottom: 0; }
+/* Excel xanh lá, Word xanh dương để nhìn là biết loại file */
+.mau-word .o { background: #e8eff8; color: var(--word); } .mau-excel .o { background: #e5f1ea; color: var(--excel); } .the a.mau-word:hover .o, .mau-word .o.dac { background: var(--word); color: #fff; } .the a.mau-excel:hover .o, .mau-excel .o.dac { background: var(--excel); color: #fff; }
+.the a.mau-word, .the a.mau-excel { padding-right: 14px; }
+
+@media (max-width: 760px) { .nhay { gap: 7px; } .nhay a { padding: 7px 11px 7px 9px; font-size: .9rem; } .cum { margin-bottom: 28px; } }

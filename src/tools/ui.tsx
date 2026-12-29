@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { extOf, save, saveZip, size, takeOver, type Out } from '@/lib/file';
 import { parseNum } from '@/lib/number';
+import { dangMo, ghi } from '@/lib/so-lieu';
+import { BT } from '@/components/BT';
 
 export const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 export const I = {
@@ -12,7 +14,7 @@ export const Fld = ({ label, hint, children }: { label: string; hint?: ReactNode
 export const Chk = ({ label, on, set }: { label: ReactNode; on: boolean; set: (b: boolean) => void }) => <label className="chk"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} /><span>{label}</span></label>;
 export const Seg = <T extends string>({ value, set, items, label }: { value: T; set: (v: T) => void; items: [T, string][]; label?: string }) => <div className="seg" role="group" aria-label={label}>{items.map(([k, n]) => <button type="button" key={k} aria-pressed={k === value} onClick={() => set(k)}>{n}</button>)}</div>;
 export const Sel = ({ label, value, set, items, hint }: { label: string; value: string; set: (v: string) => void; items: [string, string][]; hint?: string }) => <Fld label={label} hint={hint}><select value={value} onChange={(e) => set(e.target.value)}>{items.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Fld>;
-export const Msg = ({ kind, children }: { kind?: 'err' | 'ok'; children: ReactNode }) => <div className={`msg ${kind ?? ''}`} role={kind === 'err' ? 'alert' : 'status'}>{children}</div>;
+export const Msg = ({ kind, children }: { kind?: 'err' | 'ok'; children: ReactNode }) => <div className={`msg ${kind ?? ''} co-bt`} role={kind === 'err' ? 'alert' : 'status'}>{kind && <BT id={kind === 'err' ? 'u-canh-bao' : 'u-xong'} />}<div>{children}</div></div>;
 
 /** Ô số tiền: tự chấm hàng nghìn khi gõ, vẫn nhận 15tr, 1,2 tỷ */
 export function groupDigits(s: string) {
@@ -20,19 +22,27 @@ export function groupDigits(s: string) {
   const [a, b] = s.split(','), neg = a.startsWith('-') ? '-' : '', d = a.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
   return neg + d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (b !== undefined ? `,${b}` : '');
 }
+/** Đang gõ "12.5tr" thì dấu chấm vừa gõ là dấu thập phân, chưa được chấm lại hàng nghìn. Xoá lùi từ 12.345 thì vẫn chấm lại thành 1.234 */
+const LE = /^-?\d+(\.\d{3})*\.\d{0,2}$/, NHOM = /^-?\d{1,3}(\.\d{3})+$/;
+export const goTien = (cu: string, moi: string) => (LE.test(moi) && !(NHOM.test(cu) && moi.length < cu.length) ? moi : groupDigits(moi));
+/** Rời ô: 12.5tr thành 12.500.000, còn 12.5 không có đơn vị thì ghi rõ là 12,5 */
+export function roiTien(s: string) { const n = parseNum(s); if (/[a-zỷỉ]/i.test(s) && Number.isFinite(n)) return groupDigits(String(Math.round(n))); return LE.test(s) ? groupDigits(s.replace(/\.$/, '').replace(/\.(\d{1,2})$/, ',$1')) : s; }
 export function MoneyInput({ value, set, id, name, placeholder, onBlur }: { value: string; set: (v: string) => void; id?: string; name?: string; placeholder?: string; onBlur?: () => void }) {
   const ref = useRef<HTMLInputElement>(null), caret = useRef<number | null>(null);
   useEffect(() => { if (caret.current === null || !ref.current || document.activeElement !== ref.current) return; let n = caret.current, i = 0; const v = ref.current.value; while (i < v.length && n > 0) { if (/[^.]/.test(v[i])) n--; i++; } ref.current.setSelectionRange(i, i); caret.current = null; }, [value]);
-  return <input ref={ref} id={id} aria-label={name} inputMode="text" autoComplete="off" value={value} placeholder={placeholder} onBlur={() => { const n = parseNum(value); if (/[a-zỷỉ]/i.test(value) && Number.isFinite(n)) set(groupDigits(String(Math.round(n)))); onBlur?.(); }}
-    onChange={(e) => { const el = e.target; caret.current = el.value.slice(0, el.selectionStart ?? 0).replace(/\./g, '').length; set(groupDigits(el.value)); }} />;
+  return <input ref={ref} id={id} aria-label={name} inputMode="text" autoComplete="off" value={value} placeholder={placeholder} onBlur={() => { const v = roiTien(value); if (v !== value) set(v); onBlur?.(); }}
+    onChange={(e) => { const el = e.target, v = goTien(value, el.value); caret.current = v === el.value ? null : el.value.slice(0, el.selectionStart ?? 0).replace(/\./g, '').length; set(v); }} />;
 }
 
 const okExt = (f: File, ext?: string[]) => !ext?.length || ext.includes(extOf(f.name)) || (ext.includes('jpg') && f.type.startsWith('image/'));
 const hold = (e: TouchEvent) => { const a = getComputedStyle(e.currentTarget as Element).touchAction; if (e.cancelable && (a === 'none' || (a !== 'auto' && e.touches.length === 1))) e.preventDefault(); };
 /** Gắn cho mọi vùng vẽ, kéo bằng ngón tay. Vuốt nhanh rồi nhấc tay thì Chrome tưởng trang còn trôi theo đà và nuốt cú chạm kế tiếp, tới 2-3 giây sau; chặn touchmove là hết. Phải gắn qua ref vì onTouchMove của React không chặn được. */
 export const noFling = (el: HTMLElement | null) => { el?.addEventListener('touchmove', hold, { passive: false }); };
+const TEN: Record<string, string> = { pdf: 'PDF', docx: 'Word (.docx)', xlsx: 'Excel (.xlsx, .xls)', xls: 'Excel (.xlsx, .xls)', csv: 'CSV', ods: 'ODS', jpg: 'JPG', jpeg: 'JPG', png: 'PNG', webp: 'WebP', heic: 'HEIC của iPhone', heif: 'HEIC của iPhone', zip: 'ZIP', xml: 'XML', json: 'JSON', txt: 'TXT', html: 'HTML' };
+/** Biểu tượng và màu theo loại file: PDF đỏ, Word xanh, Excel lục, ảnh nâu */
+export const Loai = ({ ext }: { ext?: string }) => { const k = ext === 'pdf' ? 'pdf' : /^docx?$/.test(ext ?? '') ? 'word' : /^(xlsx?|csv|ods)$/.test(ext ?? '') ? 'excel' : /^(jpe?g|png|webp|heic|heif|bmp|gif|avif|svg)$/.test(ext ?? '') ? 'anh' : 'tep'; return <span className={`loai ${k}`}><BT id={{ pdf: 'g-pdf', word: 'm-word', excel: 'm-excel', anh: 'g-anh', tep: ext === 'zip' ? 'nen-zip' : ext === 'xml' ? 'doc-hoa-don-xml' : ext ? 'g-pdf' : 'g-tep' }[k]} /></span>; };
 /** Vùng thả file. Nhận file kéo thả, bấm chọn, dán (Ctrl+V) và file chuyển từ trang chủ. */
-export function Drop({ ext, multiple, onFiles, label = 'Chọn file hoặc kéo thả vào đây', cham, hint, slim, take = true, capture }: { ext?: string[]; multiple?: boolean; onFiles: (f: File[]) => void; label?: string; /** chữ thay thế trên điện thoại, nơi không kéo thả được */ cham?: string; hint?: string; slim?: boolean; take?: boolean; capture?: boolean }) {
+export function Drop({ ext, multiple, onFiles, label = 'Chọn file hoặc kéo thả vào đây', cham, nut, hinh, hint, slim, take = true, capture }: { ext?: string[]; multiple?: boolean; onFiles: (f: File[]) => void; label?: string; /** chữ thay thế trên điện thoại, nơi không kéo thả được */ cham?: string; /** thêm một nút trông như nút thật bên trong vùng thả */ nut?: string; hinh?: ReactNode; hint?: string; slim?: boolean; take?: boolean; capture?: boolean }) {
   const [over, setOver] = useState(false), [bad, setBad] = useState(''), id = useId(), cb = useRef(onFiles); cb.current = onFiles;
   const got = useCallback((list: FileList | File[] | null) => {
     const all = [...(list ?? [])], ok = all.filter((f) => okExt(f, ext)); setBad(all.length > ok.length ? `Bỏ qua ${all.filter((f) => !okExt(f, ext)).map((f) => f.name).slice(0, 3).join(', ')}: chỗ này chỉ nhận ${ext!.map((x) => `.${x}`).join(', ')}` : '');
@@ -40,16 +50,21 @@ export function Drop({ ext, multiple, onFiles, label = 'Chọn file hoặc kéo 
   }, [ext?.join(), multiple]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (take) { const w = takeOver(); if (w.length) got(w); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!take) return; const p = (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); got(f); } }; addEventListener('paste', p); return () => removeEventListener('paste', p); }, [got, take]);
+  const [lam, keo] = label.split(/(?= hoặc kéo thả)/), nhan = hint ?? (ext?.length ? `Nhận file ${[...new Set(ext.map((x) => TEN[x]).filter(Boolean))].slice(0, 5).join(', ')}` : 'Nhận mọi loại file'), rieng = !!(nut || hinh || cham), them = /^(Thêm|Đổi|Chèn|Kiểm thêm|Mở file ZIP khác|Đã)/.test(label);
   return <div>
-    <label htmlFor={id} className={`dropzone ${over ? 'over' : ''} ${slim ? 'slim' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); got(e.dataTransfer.files); }}>
-      <b>{cham ? <><span className="chuot">{label}</span><span className="cham">{cham}</span></> : label.split(/(?= hoặc kéo thả)/).map((x, i) => i ? <span key={i} className="chuot">{x}</span> : x)}</b><span>{hint ?? (ext?.length ? ext.slice(0, 6).map((x) => x.toUpperCase()).join(', ') : 'Nhận mọi loại file')}</span>
+    <label htmlFor={id} className={`dropzone ${over ? 'over' : ''} ${slim ? 'slim' : ''} ${rieng ? '' : 'co-bt'}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); got(e.dataTransfer.files); }}>
+      {rieng ? <><b>{cham ? <><span className="chuot">{label}</span><span className="cham">{cham}</span></> : label}</b><span>{nhan}</span>{nut && <span className="btn">{nut}</span>}{hinh}</>
+        : slim ? <>{them ? <span className="loai them"><BT id="u-them" /></span> : <Loai ext={ext?.[0]} />}<span className="chu"><b>{lam}</b>{keo && <span className="chuot">{keo}</span>}{!them && <small>{nhan}</small>}</span></>
+          : <><Loai ext={ext?.[0]} /><b><span className="btn">{lam}</span>{keo && <span className="chuot">{keo}</span>}</b><small>{nhan}</small></>}
       <input id={id} className="sr" type="file" multiple={multiple} accept={ext?.length ? ext.map((x) => `.${x}`).join(',') + (ext.includes('jpg') ? ',image/*' : '') : undefined} {...(capture ? { capture: 'environment' as const } : {})} onChange={(e) => { got(e.target.files); e.target.value = ''; }} />
     </label>
-    {bad && <p className="small" style={{ color: 'var(--stamp)', marginTop: 6 }} role="alert">{bad}</p>}
+    {bad && <div style={{ marginTop: 8 }}><Msg kind="err">{bad}</Msg></div>}
   </div>;
 }
 
+/** Đổi lỗi máy thành câu dễ hiểu. Mọi lỗi công cụ báo ra đều đi qua đây nên đây cũng là chỗ duy nhất đếm lỗi */
 export function friendly(e: unknown): string {
+  ghi('loi', dangMo());
   const m = e instanceof Error ? e.message : String(e), n = e instanceof Error ? e.name : '';
   if (/^[A-ZĐÂĂÊÔƠƯ].*[ạảãàáâậầấẩẫăắằặẳẵđêệềếểễôộồốổỗơợờớởỡưựừứửữ]/iu.test(m)) return m;
   if (/password|encrypted/i.test(n + m)) return 'File PDF này có mật khẩu. Dùng công cụ Gỡ mật khẩu PDF trước.';
@@ -73,15 +88,16 @@ export function useTask(): Task {
   }, []);
   return { ...s, run, clear: useCallback(() => set({ busy: false, pct: 0, step: '', err: '' }), []), fail: useCallback((err: string) => set({ busy: false, pct: 0, step: '', err }), []) };
 }
-export const Status = ({ t }: { t: Task }) => <>{t.busy && <div role="status"><p className="small soft" style={{ marginBottom: 5 }}>{t.step || 'Đang xử lý'}{t.pct > 0 && ` ${t.pct}%`}</p><div className="prog"><i style={{ width: `${Math.max(6, t.pct)}%` }} /></div></div>}{t.err && <Msg kind="err">{t.err}</Msg>}</>;
+export const Status = ({ t }: { t: Task }) => <>{t.busy && <div className="dang" role="status"><p><span>{t.step || 'Đang xử lý'}</span>{t.pct > 0 && <b className="num">{t.pct}%</b>}</p><div className={`prog ${t.pct > 0 ? '' : 'cho'}`}><i style={{ width: `${t.pct > 0 ? Math.max(6, t.pct) : 30}%` }} /></div></div>}{t.err && <Msg kind="err">{t.err}</Msg>}</>;
 
 /** Danh sách file kết quả */
 export function Outs({ outs, zip = 'woldtools.zip', from }: { outs: Out[]; zip?: string; from?: number }) {
-  const ref = useRef<HTMLDivElement>(null), n = outs.length; useEffect(() => { if (n) ref.current?.scrollIntoView({ block: 'nearest' }); }, [outs, n]);
+  const ref = useRef<HTMLDivElement>(null), n = outs.length, [da, setDa] = useState(false); useEffect(() => { setDa(false); if (n) ref.current?.scrollIntoView({ block: 'nearest' }); }, [outs, n]);
   if (!n) return null; const total = outs.reduce((s, o) => s + o.blob.size, 0);
-  return <div ref={ref} className="stack" style={{ gap: 10 }} data-outs={n}>
-    <div className="bar"><b className="b">{n === 1 ? 'File đã xong' : `${n} file đã xong`}</b>{from ? <span className="soft small">{size(from)} còn {size(total)}{total < from ? `, giảm ${Math.round((1 - total / from) * 100)}%` : ''}</span> : null}{n > 1 && <button type="button" className="btn sm" onClick={() => saveZip(outs, zip)}>Tải tất cả (ZIP)</button>}</div>
-    <ul className="files" style={{ maxHeight: 360, overflow: 'auto' }}>{outs.map((o, i) => <li key={i}><span className="n">{o.name}{o.note && <small className="soft" style={{ display: 'block' }}>{o.note}</small>}</span><span className="s">{size(o.blob.size)}</span><button type="button" className={`btn sm ${n > 1 ? 'alt' : ''}`} onClick={() => save(o.blob, o.name)}>Tải về</button></li>)}</ul>
+  return <div ref={ref} className="xong" data-outs={n}>
+    <div className="dau"><BT id="u-xong" /><p><b>{n === 1 ? 'File đã xong' : `${n} file đã xong`}</b>{from ? <span>{size(from)} còn {size(total)}{total < from ? `, giảm ${Math.round((1 - total / from) * 100)}%` : ''}</span> : null}</p>{n > 1 && <button type="button" className="btn" onClick={() => { saveZip(outs, zip); setDa(true); }}><BT id="u-tai" />Tải tất cả (ZIP)</button>}</div>
+    <ul className="files">{outs.map((o, i) => <li key={i}><Loai ext={extOf(o.name)} /><span className="n">{o.name}{o.note && <small className="soft">{o.note}</small>}</span><span className="s">{size(o.blob.size)}</span><button type="button" className={`btn ${n > 1 ? 'alt sm' : ''}`} onClick={() => { save(o.blob, o.name); setDa(true); }}>{n === 1 && <BT id="u-tai" />}Tải về</button></li>)}</ul>
+    {da && <p className="moi">Đã tải về máy. Đỡ được việc cho bạn thì <button type="button" className="link" onClick={() => dispatchEvent(new Event('wt-ca-phe'))}>mời mình ly cà phê</button> nhé.</p>}
   </div>;
 }
 export const Reset = ({ on, label = 'Chọn file khác' }: { on: () => void; label?: string }) => <button type="button" className="btn alt sm" onClick={on}>{label}</button>;

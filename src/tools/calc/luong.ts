@@ -1,14 +1,17 @@
-import { addMonths, isISO, today, vn, ymd, toDate, toISO, addDays } from '@/lib/dates';
-import { HKD, HKD_SECTORS, INS, PIT, baseWage, baseWageSrc, grossToNet, hkdTax, insuranceCap, minWage, minWageSrc, netToGross, pitByBracket, vatRate, type Region } from '@/lib/law';
+import { addDays, addMonths, diffDays, isISO, today, vn, workdays, ymd, type WorkWeek } from '@/lib/dates';
+import { HKD, HKD_SECTORS, INS, JOB_LOSS_MIN, LATE_TAX, LAW_FROM, LEAVE_MONTH, PIT, SECOND_CHILD, baseWage, baseWageSrc, grossToNet, hkdTax, insuranceCap, maternityLeave, minWage, minWageSrc, netToGross, pitByBracket, pitRule, vatRate, type Region } from '@/lib/law';
 import { fmt, money, pct, readMoney } from '@/lib/number';
+import { WEEK } from './thoigian';
 import type { Calc, Row } from './types';
 
 const REGION: [string, string][] = [['1', 'Vùng I (nội thành Hà Nội, TP.HCM, Hải Phòng...)'], ['2', 'Vùng II'], ['3', 'Vùng III'], ['4', 'Vùng IV']];
 const d0 = () => today();
+/** Ngày trước mốc số liệu đầu tiên thì báo, không tính bằng mức của mốc sau */
+const early = (d: string) => (d < LAW_FROM ? `Công cụ có số liệu từ ${vn(LAW_FROM)}. Chọn từ ngày này trở đi.` : '');
 
 export const luong: Record<string, Calc> = {
   'luong-gross-net': {
-    src: `${PIT.src}; ${INS.src}`,
+    src: `${PIT.map((p) => p.src).join('; ')}; ${INS.src}`,
     fields: [
       { id: 'dir', label: 'Tính theo chiều', type: 'select', def: 'gn', options: [['gn', 'Gross ra Net (lương thoả thuận ra thực nhận)'], ['ng', 'Net ra Gross (thực nhận ra lương thoả thuận)']] },
       { id: 'amount', label: 'Mức lương tháng', type: 'money', def: '20.000.000' },
@@ -17,17 +20,19 @@ export const luong: Record<string, Calc> = {
       { id: 'mode', label: 'Lương đóng bảo hiểm', type: 'select', def: 'full', options: [['full', 'Đóng trên toàn bộ lương'], ['other', 'Đóng trên mức khác']] },
       { id: 'base', label: 'Mức lương đóng bảo hiểm', type: 'money', def: '6.000.000', show: (v) => v.mode === 'other' },
       { id: 'free', label: 'Phụ cấp không chịu thuế', type: 'money', def: '', optional: true, hint: 'Ví dụ tiền ăn giữa ca, làm thêm giờ. Để trống nếu không có.' },
-      { id: 'date', label: 'Tính theo quy định tại ngày', type: 'date', def: 'today' },
+      { id: 'date', label: 'Ngày trả lương', type: 'date', def: 'today', hint: 'Thuế và bảo hiểm tính theo quy định của ngày này. Từ năm 2026 dùng biểu thuế và mức giảm trừ mới.' },
     ],
     compute(v) {
       if (!(v.amount > 0)) return 'Nhập mức lương lớn hơn 0.';
+      if (!isISO(v.date)) return 'Chọn ngày cần tính.';
+      if (early(v.date)) return early(v.date);
       const o = { region: +v.region as Region, dependents: Math.max(0, Math.floor(v.dep || 0)), date: v.date, insuranceBase: v.mode === 'other' ? v.base : undefined, taxFree: v.free || 0 };
       const r = v.dir === 'gn' ? grossToNet(v.amount, o) : netToGross(v.amount, o);
       const rows: Row[] = [
         { label: 'Lương gross', value: money(r.gross), strong: true },
         { label: 'BHXH 8%', value: `−${money(r.bhxh)}`, sub: true }, { label: 'BHYT 1,5%', value: `−${money(r.bhyt)}`, sub: true }, { label: 'BHTN 1%', value: `−${money(r.bhtn)}`, sub: true },
         { label: 'Giảm trừ gia cảnh', value: money(r.deduct) }, { label: 'Thu nhập tính thuế', value: money(r.taxable) },
-        { label: 'Thuế TNCN', value: `−${money(r.tax)}`, sub: true }, { label: 'Lương net', value: money(r.net), strong: true },
+        { label: 'Thuế TNCN', value: r.tax ? `−${money(r.tax)}` : '0 đ', sub: true }, { label: 'Lương net', value: money(r.net), strong: true },
         { label: 'Công ty đóng thêm BHXH 17,5%', value: money(r.cBhxh), sub: true }, { label: 'Công ty đóng thêm BHYT 3%', value: money(r.cBhyt), sub: true },
         { label: 'Công ty đóng thêm BHTN 1%', value: money(r.cBhtn), sub: true }, { label: 'Kinh phí công đoàn 2%', value: money(r.union), sub: true },
         { label: 'Tổng chi phí công ty trả', value: money(r.companyCost), strong: true },
@@ -37,13 +42,14 @@ export const luong: Record<string, Calc> = {
       return {
         main: v.dir === 'gn' ? { label: 'Lương thực nhận', value: money(r.net) } : { label: 'Lương gross cần thoả thuận', value: money(r.gross) }, rows,
         table: { head: ['Bậc thuế', 'Thuế suất', 'Phần thu nhập', 'Tiền thuế'], file: 'bac-thue', rows: r.brackets.filter((b) => b.part > 0).map((b, i) => [`Bậc ${i + 1}`, pct(b.rate), money(b.part), money(b.tax)]) },
-        note: `Trần đóng BHXH, BHYT: ${money(insuranceCap(v.date))} (${baseWageSrc(v.date)}). Lương tối thiểu vùng theo ${minWageSrc(v.date)}.${warn}`,
+        note: `Thuế theo ${pitRule(v.date).src}. Trần đóng BHXH, BHYT: ${money(insuranceCap(v.date))} (${baseWageSrc(v.date)}). Lương tối thiểu vùng theo ${minWageSrc(v.date)}.${warn}`,
       };
     },
   },
   'quyet-toan-thue-tncn': {
-    src: PIT.src,
+    src: PIT.map((p) => p.src).join('; '),
     fields: [
+      { id: 'year', label: 'Năm quyết toán', type: 'select', def: '2026', options: [['2026', 'Từ năm 2026'], ['2025', 'Từ năm 2020 đến 2025']] },
       { id: 'income', label: 'Tổng thu nhập chịu thuế cả năm', type: 'money', def: '360.000.000', hint: 'Lương, thưởng, phụ cấp chịu thuế, trước khi trừ bảo hiểm.' },
       { id: 'ins', label: 'Bảo hiểm bắt buộc đã đóng cả năm', type: 'money', def: '37.800.000' },
       { id: 'dep', label: 'Tổng số tháng giảm trừ người phụ thuộc', type: 'number', def: '12', unit: 'tháng', hint: 'Hai con, mỗi con 12 tháng thì nhập 24.' },
@@ -52,13 +58,13 @@ export const luong: Record<string, Calc> = {
     ],
     compute(v) {
       if (!(v.income > 0)) return 'Nhập tổng thu nhập cả năm.';
-      const deduct = PIT.self * 12 + PIT.dependent * (v.dep || 0);
-      const taxable = Math.max(0, v.income - (v.ins || 0) - (v.other || 0) - deduct), p = pitByBracket(taxable, 12), diff = p.tax - (v.paid || 0);
+      const rule = pitRule(`${v.year}-12-31`), deduct = rule.value.self * 12 + rule.value.dependent * (v.dep || 0);
+      const taxable = Math.max(0, v.income - (v.ins || 0) - (v.other || 0) - deduct), p = pitByBracket(taxable, 12, rule.value.brackets), diff = p.tax - (v.paid || 0);
       return {
         main: { label: diff > 0 ? 'Phải nộp thêm' : diff < 0 ? 'Được hoàn hoặc bù trừ' : 'Đã nộp đủ', value: money(Math.abs(diff)) },
         rows: [{ label: 'Giảm trừ gia cảnh cả năm', value: money(deduct) }, { label: 'Thu nhập tính thuế', value: money(taxable) }, { label: 'Thuế cả năm', value: money(p.tax), strong: true }, { label: 'Đã tạm nộp', value: money(v.paid || 0) }],
         table: { head: ['Bậc', 'Thuế suất', 'Phần thu nhập cả năm', 'Tiền thuế'], file: 'quyet-toan-thue', rows: p.rows.filter((b) => b.part > 0).map((b, i) => [`Bậc ${i + 1}`, pct(b.rate), money(b.part), money(b.tax)]) },
-        note: 'Áp dụng cho kỳ tính thuế từ 2026. Năm 2025 trở về trước dùng biểu 7 bậc và mức giảm trừ cũ.',
+        note: `Biểu ${rule.value.brackets.length} bậc, giảm trừ ${money(rule.value.self)}/tháng cho bản thân và ${money(rule.value.dependent)}/tháng cho mỗi người phụ thuộc, theo ${rule.src}.`,
       };
     },
   },
@@ -93,12 +99,14 @@ export const luong: Record<string, Calc> = {
     ],
     compute(v) {
       if (!(v.amount > 0)) return 'Nhập số tiền lớn hơn 0.';
+      if (v.rate === 'auto' && !isISO(v.date)) return 'Chọn ngày lập hoá đơn.';
+      if (v.rate === 'auto' && early(v.date)) return early(v.date);
       const auto = vatRate(v.date), rate = v.rate === 'auto' ? auto.value : +v.rate;
       const before = v.dir === 'before' ? v.amount : v.amount / (1 + rate / 100), tax = Math.round((before * rate) / 100), total = Math.round(before + tax);
       return {
         main: v.dir === 'before' ? { label: 'Tổng thanh toán', value: money(total) } : { label: 'Tiền trước thuế', value: money(before) },
         rows: [{ label: 'Tiền trước thuế', value: money(before) }, { label: `Thuế GTGT ${rate}%`, value: money(tax) }, { label: 'Tổng thanh toán', value: money(v.dir === 'before' ? total : v.amount), strong: true }],
-        words: readMoney(v.dir === 'before' ? total : v.amount), note: v.rate === 'auto' ? `Ngày ${vn(v.date)}: ${rate}%. ${auto.src}. Một số hàng như viễn thông, tài chính, bất động sản, kim loại không được giảm về 8%.` : undefined,
+        words: readMoney(Math.round(v.dir === 'before' ? total : before)), note: v.rate === 'auto' ? `Ngày ${vn(v.date)}: ${rate}%. ${auto.src}. Một số hàng như viễn thông, tài chính, bất động sản, kim loại không được giảm về 8%.` : undefined,
       };
     },
   },
@@ -133,7 +141,7 @@ export const luong: Record<string, Calc> = {
     },
   },
   'thuong-tet': {
-    src: PIT.src,
+    src: PIT[0].src,
     fields: [
       { id: 'salary', label: 'Lương tháng', type: 'money', def: '15.000.000' }, { id: 'months', label: 'Số tháng làm việc trong năm', type: 'number', def: '12', unit: 'tháng' },
       { id: 'times', label: 'Mức thưởng', type: 'number', def: '1', unit: 'tháng lương', hint: 'Lương tháng 13 là 1. Thưởng 1,5 tháng thì nhập 1,5.' }, { id: 'dep', label: 'Số người phụ thuộc', type: 'number', def: '0', unit: 'người' }, { id: 'region', label: 'Nơi làm việc', type: 'select', def: '1', options: REGION },
@@ -146,21 +154,25 @@ export const luong: Record<string, Calc> = {
     },
   },
   'nghi-phep-nam': {
-    src: 'Bộ luật Lao động 2019, Điều 113, 114; Nghị định 145/2020/NĐ-CP',
+    src: LEAVE_MONTH.src,
     fields: [
-      { id: 'start', label: 'Ngày vào làm', type: 'date', def: '2021-03-15' }, { id: 'end', label: 'Tính đến ngày', type: 'date', def: 'today' },
+      { id: 'start', label: 'Ngày vào làm', type: 'date', def: '2021-03-15' }, { id: 'end', label: 'Tính đến hết ngày', type: 'date', def: 'today', hint: 'Nếu nghỉ việc, chọn ngày làm việc cuối cùng.' },
+      { id: 'week', label: 'Lịch làm việc', type: 'select', def: 'mon-sat', options: WEEK },
       { id: 'std', label: 'Phép năm theo công việc', type: 'select', def: '12', options: [['12', '12 ngày, công việc bình thường'], ['14', '14 ngày, nặng nhọc, độc hại'], ['16', '16 ngày, đặc biệt nặng nhọc, độc hại']] },
       { id: 'used', label: 'Số ngày đã nghỉ trong năm', type: 'number', def: '3', unit: 'ngày', optional: true }, { id: 'salary', label: 'Lương tháng để quy ra tiền', type: 'money', def: '', optional: true }, { id: 'days', label: 'Ngày công chuẩn/tháng', type: 'number', def: '26', unit: 'ngày', show: (v) => v.salary > 0 },
     ],
     compute(v) {
       if (!isISO(v.start) || !isISO(v.end) || v.end < v.start) return 'Ngày tính phải sau ngày vào làm.';
-      const y = v.end.slice(0, 4), from = v.start > `${y}-01-01` ? v.start : `${y}-01-01`, years = ymd(v.start, v.end).y, bonus = Math.floor(years / 5);
-      let months = 0; for (let m = +from.slice(5, 7); m <= +v.end.slice(5, 7); m++) months++;
-      if (from === v.start) { const last = +toISO(new Date(Date.UTC(+y, +from.slice(5, 7), 0))).slice(8); if ((last - +from.slice(8) + 1) / last < 0.5) months--; }
-      const entitled = Math.round(((+v.std + bonus) / 12) * Math.max(0, months) * 10) / 10, left = entitled - (v.used || 0);
-      const rows: Row[] = [{ label: 'Thâm niên', value: `${years} năm, cộng thêm ${bonus} ngày` }, { label: 'Phép cả năm', value: `${+v.std + bonus} ngày` }, { label: `Đã tích luỹ (${months} tháng trong năm ${y})`, value: `${fmt(entitled, 1)} ngày` }, { label: 'Đã nghỉ', value: `${fmt(v.used || 0, 1)} ngày` }];
+      const y = v.end.slice(0, 4), years = ymd(v.start, addDays(v.end, 1)).y, bonus = Math.floor(years / 5), days = (a: string, b: string) => workdays(a, b, v.week as WorkWeek, false).total;
+      let months = 0;
+      for (let m = `${y}-01-01`; m <= v.end; m = addMonths(m, 1)) {
+        const last = addDays(addMonths(m, 1), -1), a = v.start > m ? v.start : m, b = v.end < last ? v.end : last;
+        if (a <= b && days(a, b) >= days(m, last) * LEAVE_MONTH.half) months++;
+      }
+      const entitled = ((+v.std + bonus) / 12) * months, left = entitled - (v.used || 0);
+      const rows: Row[] = [{ label: 'Thâm niên', value: `${years} năm, cộng thêm ${bonus} ngày` }, { label: 'Phép cả năm', value: `${+v.std + bonus} ngày` }, { label: `Đã tích luỹ (${months} tháng trong năm ${y})`, value: `${fmt(entitled, 2)} ngày` }, { label: 'Đã nghỉ', value: `${fmt(v.used || 0, 2)} ngày` }];
       if (v.salary > 0 && left > 0) rows.push({ label: 'Quy ra tiền nếu nghỉ việc', value: money((v.salary / (v.days || 26)) * left), strong: true });
-      return { main: { label: 'Phép còn lại', value: `${fmt(left, 1)} ngày` }, rows, note: 'Cứ đủ 5 năm làm cho một công ty được thêm 1 ngày phép. Nội quy công ty có thể tốt hơn luật.' };
+      return { main: { label: 'Phép còn lại', value: `${fmt(left, 2)} ngày` }, rows, note: 'Tháng làm chưa trọn chỉ được tính khi đủ một nửa số ngày công của tháng đó. Cứ đủ 5 năm làm cho một công ty được thêm 1 ngày phép. Luật không quy định làm tròn phép lẻ, nội quy công ty có thể tốt hơn luật.' };
     },
   },
   'bhxh-mot-lan': {
@@ -172,31 +184,34 @@ export const luong: Record<string, Calc> = {
     ],
     compute(v) {
       if (!(v.avg > 0)) return 'Nhập lương bình quân đóng BHXH.';
-      let a = v.y1 || 0, am = v.m1 || 0, b = v.y2 || 0, bm = v.m2 || 0;
+      let a = v.y1 || 0, am = v.m1 || 0, b = v.y2 || 0, bm = v.m2 || 0; const all = (a + b) * 12 + am + bm;
       if (b || bm) { bm += am; am = 0; b += Math.floor(bm / 12); bm %= 12; } // tháng lẻ trước 2014 chuyển sang giai đoạn sau
       const round = (m: number) => (m === 0 ? 0 : m <= 6 ? 0.5 : 1), ya = a + round(am), yb = b + round(bm), t = ya + yb;
       if (!t) return 'Nhập thời gian đã đóng BHXH.';
-      if (t < 1) return 'Đóng chưa đủ một năm thì mức hưởng bằng số tiền đã đóng, tối đa 2 tháng lương bình quân.';
+      if (all < 12) return 'Đóng chưa đủ một năm thì mức hưởng bằng số tiền đã đóng, tối đa 2 tháng lương bình quân.';
       const sum = v.avg * (1.5 * ya + 2 * yb);
       return { main: { label: 'Nhận một lần khoảng', value: money(sum) }, rows: [{ label: `Trước 2014: ${fmt(ya, 1)} năm × 1,5 tháng lương`, value: money(v.avg * 1.5 * ya) }, { label: `Từ 2014: ${fmt(yb, 1)} năm × 2 tháng lương`, value: money(v.avg * 2 * yb) }], note: 'Rút một lần là mất toàn bộ thời gian đã đóng, không còn lương hưu sau này. Người bắt đầu đóng từ 1/7/2025 chỉ được rút trong một số trường hợp như đủ tuổi hưu, bệnh hiểm nghèo, ra nước ngoài định cư.' };
     },
   },
   'che-do-thai-san': {
-    src: 'Luật BHXH 41/2024/QH15, Điều 50 đến 59',
+    src: `Luật BHXH 41/2024/QH15, Điều 50 đến 59; ${SECOND_CHILD[0].src}`,
     fields: [
       { id: 'who', label: 'Người hưởng', type: 'select', def: 'me', options: [['me', 'Mẹ sinh con'], ['bo', 'Bố nghỉ khi vợ sinh']] },
-      { id: 'avg', label: 'Lương đóng BHXH bình quân 6 tháng trước khi nghỉ', type: 'money', def: '9.000.000' }, { id: 'n', label: 'Số con sinh', type: 'number', def: '1', unit: 'con' }, { id: 'birth', label: 'Ngày sinh hoặc dự sinh', type: 'date', def: 'today' },
-      { id: 'pt', label: 'Sinh mổ hoặc sinh non dưới 32 tuần', type: 'check', def: '', show: (v) => v.who === 'bo' }, { id: 'only', label: 'Chỉ có bố đóng BHXH', type: 'check', def: '', show: (v) => v.who === 'bo' },
+      { id: 'avg', label: 'Lương đóng BHXH bình quân 6 tháng trước khi nghỉ', type: 'money', def: '9.000.000' }, { id: 'birth', label: 'Ngày sinh hoặc dự sinh', type: 'date', def: 'today' },
+      { id: 'nth', label: 'Lần sinh này là', type: 'select', def: '1', options: [['1', 'Con đầu lòng'], ['2', 'Con thứ hai'], ['3', 'Con thứ ba trở lên']], hint: 'Con thứ hai: lúc sinh, mẹ đang có một con đẻ còn sống.' }, { id: 'n', label: 'Số con sinh lần này', type: 'number', def: '1', unit: 'con', hint: 'Sinh đôi nhập 2.' },
+      { id: 'pt', label: 'Vợ sinh', type: 'select', def: '', options: [['', 'Sinh thường, đủ tháng'], ['mo', 'Sinh mổ'], ['non', 'Sinh non dưới 32 tuần, không mổ']], show: (v) => v.who === 'bo' }, { id: 'only', label: 'Chỉ có bố đóng BHXH', type: 'check', def: '', show: (v) => v.who === 'bo' },
     ],
     compute(v) {
-      if (!(v.avg > 0) || !(v.n >= 1) || !isISO(v.birth)) return 'Nhập lương bình quân, số con và ngày sinh.';
-      const base = baseWage(v.birth), grant = base * 2 * v.n;
+      if (!(v.avg > 0) || !(v.n >= 1) || v.n % 1 || !isISO(v.birth)) return 'Nhập lương bình quân, số con và ngày sinh.';
+      if (early(v.birth)) return early(v.birth);
+      const base = baseWage(v.birth), grant = base * 2 * v.n, second = v.nth === '2', leave = maternityLeave({ birth: v.birth, babies: v.n, second, surgery: v.pt === 'mo', early: v.pt === 'non' });
+      const from = vn(SECOND_CHILD[0].from), old = second && v.birth < SECOND_CHILD[0].from ? ` Mức mới cho lần sinh con thứ hai (mẹ ${SECOND_CHILD[0].value.mother} tháng, bố ${SECOND_CHILD[0].value.father} ngày) chỉ áp dụng khi sinh từ ${from}.` : '';
       if (v.who === 'bo') {
-        const days = v.n >= 2 ? (v.pt ? 14 : 10) + 3 * (v.n - 2) : v.pt ? 7 : 5, m = (v.avg / 24) * days;
-        return { main: { label: 'Bố nhận', value: money(m + (v.only ? grant : 0)) }, rows: [{ label: `Nghỉ ${days} ngày làm việc`, value: money(m) }, ...(v.only ? [{ label: 'Trợ cấp một lần', value: money(grant) }] : [])], note: 'Phải nghỉ trong 60 ngày đầu kể từ ngày vợ sinh.' };
+        const days = leave.father, m = (v.avg / 24) * days;
+        return { main: { label: 'Bố nhận', value: money(m + (v.only ? grant : 0)) }, rows: [{ label: `Nghỉ ${days} ngày làm việc`, value: money(m) }, ...(v.only ? [{ label: 'Trợ cấp một lần', value: money(grant) }] : [])], note: `Phải nghỉ trong 60 ngày đầu kể từ ngày vợ sinh.${old}` };
       }
-      const months = 6 + (v.n - 1);
-      return { main: { label: 'Tổng tiền thai sản', value: money(v.avg * months + grant) }, rows: [{ label: `Nghỉ ${months} tháng × 100% lương bình quân`, value: money(v.avg * months) }, { label: `Trợ cấp một lần: 2 × ${money(base)} × ${v.n} con`, value: money(grant) }, { label: 'Nghỉ đến khoảng (nếu nghỉ từ ngày sinh)', value: vn(addDays(addMonths(v.birth, months), -1)) }], note: 'Cần đóng BHXH đủ 6 tháng trong 12 tháng trước khi sinh. Được nghỉ trước sinh tối đa 2 tháng.' };
+      const months = leave.mother;
+      return { main: { label: 'Tổng tiền thai sản', value: money(v.avg * months + grant) }, rows: [{ label: `Nghỉ ${months} tháng × 100% lương bình quân`, value: money(v.avg * months) }, { label: `Trợ cấp một lần: 2 × ${money(base)} × ${v.n} con`, value: money(grant) }, { label: 'Nghỉ đến khoảng (nếu nghỉ từ ngày sinh)', value: vn(addDays(addMonths(v.birth, months), -1)) }], note: `Cần đóng BHXH đủ 6 tháng trong 12 tháng trước khi sinh. Được nghỉ trước sinh tối đa 2 tháng. Sinh mổ không cộng thêm tháng nghỉ.${old}` };
     },
   },
   'tro-cap-that-nghiep': {
@@ -207,24 +222,25 @@ export const luong: Record<string, Calc> = {
     ],
     compute(v) {
       if (!(v.avg > 0) || !isISO(v.date)) return 'Nhập lương bình quân và ngày nghỉ việc.';
+      if (early(v.date)) return early(v.date);
       if (!(v.months >= 12)) return 'Cần đóng BHTN đủ 12 tháng trong 24 tháng trước khi nghỉ việc mới được hưởng.';
       const cap = 5 * minWage(+v.region as Region, v.date), m = Math.min(v.avg * 0.6, cap), n = Math.min(12, v.months < 36 ? 3 : 3 + Math.floor((v.months - 36) / 12));
       return { main: { label: 'Mỗi tháng nhận', value: money(m) }, rows: [{ label: 'Số tháng được hưởng', value: `${n} tháng` }, { label: 'Tổng cộng', value: money(m * n), strong: true }, { label: 'Mức trần mỗi tháng', value: money(cap) }], note: `Nộp hồ sơ trong 3 tháng kể từ ngày nghỉ việc, chậm nhất ${vn(addMonths(v.date, 3))}. Số tháng đóng lẻ được bảo lưu cho lần sau.` };
     },
   },
   'tro-cap-thoi-viec': {
-    src: 'Bộ luật Lao động 2019, Điều 46, 47; Nghị định 145/2020/NĐ-CP',
+    src: 'Bộ luật Lao động 2019, Điều 46, 47; Nghị định 145/2020/NĐ-CP, Điều 8',
     fields: [
       { id: 'kind', label: 'Loại trợ cấp', type: 'select', def: 'tv', options: [['tv', 'Thôi việc: nửa tháng lương mỗi năm'], ['mv', 'Mất việc do cơ cấu: một tháng lương mỗi năm']] }, { id: 'avg', label: 'Lương bình quân 6 tháng cuối theo hợp đồng', type: 'money', def: '10.000.000' },
-      { id: 'start', label: 'Ngày vào làm', type: 'date', def: '2006-05-01' }, { id: 'end', label: 'Ngày nghỉ việc', type: 'date', def: 'today' }, { id: 'bhtn', label: 'Số tháng đã đóng BHTN', type: 'number', def: '210', unit: 'tháng', hint: 'BHTN có từ 1/1/2009. Thời gian đã đóng không được tính trợ cấp.' },
+      { id: 'start', label: 'Ngày vào làm', type: 'date', def: '2006-05-01' }, { id: 'end', label: 'Ngày làm việc cuối cùng', type: 'date', def: 'today' }, { id: 'bhtn', label: 'Số tháng đã đóng BHTN', type: 'number', def: '210', unit: 'tháng', hint: 'BHTN có từ 1/1/2009. Thời gian đã đóng không được tính trợ cấp.' },
     ],
     compute(v) {
-      if (!isISO(v.start) || !isISO(v.end) || v.end < v.start) return 'Ngày nghỉ việc phải sau ngày vào làm.';
-      const total = ymd(v.start, v.end), all = total.months + (total.d > 0 ? 1 : 0);
+      if (!isISO(v.start) || !isISO(v.end) || v.end < v.start) return 'Ngày làm việc cuối cùng phải sau ngày vào làm.';
+      const total = ymd(v.start, addDays(v.end, 1)), all = total.months + (total.d > 0 ? 1 : 0);
       if (total.y < 1) return 'Làm chưa đủ 12 tháng thì chưa được trợ cấp.';
       const m = Math.max(0, all - (v.bhtn || 0)), r = m % 12, years = Math.floor(m / 12) + (r === 0 ? 0 : r <= 6 ? 0.5 : 1);
-      let sum = v.avg * years * (v.kind === 'tv' ? 0.5 : 1); const floor = v.kind === 'mv' && years > 0 && sum < v.avg * 2; if (floor) sum = v.avg * 2;
-      return { main: { label: 'Tiền trợ cấp', value: money(sum) }, rows: [{ label: 'Tổng thời gian làm việc', value: `${total.y} năm ${total.m} tháng` }, { label: 'Thời gian tính trợ cấp', value: `${m} tháng, làm tròn ${fmt(years, 1)} năm` }], note: floor ? 'Trợ cấp mất việc thấp nhất bằng 2 tháng lương.' : years === 0 ? 'Toàn bộ thời gian đã đóng BHTN nên không có trợ cấp này, thay vào đó nhận trợ cấp thất nghiệp.' : undefined };
+      let sum = v.avg * years * (v.kind === 'tv' ? 0.5 : 1); const least = v.avg * JOB_LOSS_MIN, floor = v.kind === 'mv' && sum < least; if (floor) sum = least;
+      return { main: { label: 'Tiền trợ cấp', value: money(sum) }, rows: [{ label: 'Tổng thời gian làm việc', value: `${total.y} năm ${total.m} tháng` }, { label: 'Thời gian tính trợ cấp', value: `${m} tháng, làm tròn ${fmt(years, 1)} năm` }], note: floor ? `Trợ cấp mất việc thấp nhất bằng ${JOB_LOSS_MIN} tháng lương, kể cả khi đã đóng đủ BHTN. Vẫn được nhận thêm trợ cấp thất nghiệp nếu đủ điều kiện.` : years === 0 ? 'Toàn bộ thời gian đã đóng BHTN nên không có trợ cấp này, thay vào đó nhận trợ cấp thất nghiệp.' : undefined };
     },
   },
   'luong-huu': {
@@ -257,12 +273,13 @@ export const luong: Record<string, Calc> = {
     },
   },
   'tien-cham-nop-thue': {
-    src: 'Luật Quản lý thuế, mức 0,03%/ngày',
-    fields: [{ id: 'tax', label: 'Số thuế nộp chậm', type: 'money', def: '20.000.000' }, { id: 'due', label: 'Hạn nộp', type: 'date', def: '2026-10-30' }, { id: 'pay', label: 'Ngày nộp', type: 'date', def: 'today' }, { id: 'rate', label: 'Mức tính', type: 'percent', def: '0,03', unit: '%/ngày' }],
+    src: LATE_TAX.src,
+    fields: [{ id: 'tax', label: 'Số thuế nộp chậm', type: 'money', def: '20.000.000' }, { id: 'due', label: 'Hạn nộp', type: 'date', def: '2026-10-30' }, { id: 'pay', label: 'Ngày nộp', type: 'date', def: 'today' }, { id: 'rate', label: 'Mức tính', type: 'percent', def: String(LATE_TAX.rate).replace('.', ','), unit: '%/ngày' }],
     compute(v) {
       if (!isISO(v.due) || !isISO(v.pay)) return 'Chọn hạn nộp và ngày nộp.';
-      const n = Math.max(0, Math.round((+toDate(v.pay) - +toDate(v.due)) / 864e5)), late = (v.tax * v.rate * n) / 100;
-      return { main: { label: 'Tiền chậm nộp', value: money(late) }, rows: [{ label: 'Số ngày chậm', value: `${n} ngày` }, { label: 'Tổng phải nộp', value: money(v.tax + late), strong: true }] };
+      let due = v.due; while (!workdays(due, due, 'mon-fri').total) due = addDays(due, 1);
+      const n = Math.max(0, diffDays(due, v.pay) - 1), late = (v.tax * v.rate * n) / 100;
+      return { main: { label: 'Tiền chậm nộp', value: money(late) }, note: 'Đếm từ ngày sau hạn nộp đến hết ngày trước ngày nộp, tính cả ngày nghỉ.', rows: [...(due !== v.due ? [{ label: 'Hạn rơi vào ngày nghỉ, dời sang', value: vn(due) }] : []), { label: 'Số ngày chậm', value: `${n} ngày` }, { label: 'Tổng phải nộp', value: money(v.tax + late), strong: true }] };
     },
   },
 };

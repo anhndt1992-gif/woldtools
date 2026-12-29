@@ -4,6 +4,8 @@
 - `src/tools/registry.ts` là nguồn duy nhất về danh sách công cụ. Mọi con số pháp luật nằm ở `src/lib/law.ts`, có ngày hiệu lực và nguồn.
 - `Link` luôn để `prefetch={false}`, trang luôn dựng sẵn thành HTML tĩnh, để giữ lượt gọi Vercel thấp.
 - Chữ trên giao diện là tiếng Việt đời thường, nút là động từ. Không dùng biểu tượng cảm xúc, màu loang, số liệu bịa.
+- Màu dịu mắt, khớp logo: xanh `--pen`, nền `--desk`, vàng `--mark` chỉ để nhấn. Dùng lại lớp trong `src/app/css/nen.css`, không thêm màu mới. Biểu tượng lấy qua `<BT id>`, thêm ở `scripts/bieu-tuong.mjs`.
+- Số liệu gửi về chỉ là số cộng dồn theo ngày qua `ghi()` ở `src/lib/so-lieu.ts`. Không gửi tên file, nội dung, mã nhận diện. Đếm thêm thứ gì thì ghi vào mục Bảo mật của `/gioi-thieu`.
 - Số nhập kiểu Việt Nam (`12.500.000`, `12,5`, `1tr5`) đọc bằng `parseNum`, không dùng `Number()`.
 - Thao tác kéo phải chạy được bằng ngón tay (`touch-action`, `pointercancel`), thử bằng `tests/trinh-duyet/thu-cham.mjs`.
 - Kho mã công khai: không ghi khoá bí mật, mật khẩu, email quản trị vào bất cứ file nào.

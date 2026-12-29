@@ -2,7 +2,11 @@ import { deaccent } from './text';
 export const extOf = (n: string) => (n.includes('.') ? n.split('.').pop()!.toLowerCase() : '');
 export const baseOf = (n: string) => n.replace(/\.[^.]+$/, '');
 export const size = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024).toLocaleString('vi-VN')} KB` : `${(b / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`);
-export const safeName = (n: string) => n.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150) || 'file';
+/** Bỏ ký tự Windows cấm. Tên quá dài thì bớt khúc giữa, giữ đuôi file và phần cuối như "-trang-5" để các file không trùng tên. */
+export function safeName(n: string) {
+  const s = n.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim(); if (s.length <= 150) return s || 'file';
+  const e = s.match(/\.[a-z\d]{1,8}$/i)?.[0] ?? '', b = s.slice(0, s.length - e.length); return `${b.slice(0, 107 - e.length).replace(/[\ud800-\udbff]$/, '').trim()}...${b.slice(-40).replace(/^[\udc00-\udfff]/, '').trim()}${e}`;
+}
 export const asciiName = (n: string) => deaccent(n).replace(/[^\w.\- ()]/g, '').replace(/\s+/g, '-');
 export type Out = { name: string; blob: Blob; note?: string };
 export function save(blob: Blob, name: string) {
@@ -10,12 +14,12 @@ export function save(blob: Blob, name: string) {
   a.href = u; a.download = safeName(name); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
 export function uniqueNames<T extends { name: string }>(list: T[]): T[] {
-  const seen = new Map<string, number>();
-  return list.map((x) => { const k = x.name.toLowerCase(), n = seen.get(k) ?? 0; seen.set(k, n + 1); if (!n) return x; const e = extOf(x.name); return { ...x, name: `${baseOf(x.name)} (${n + 1})${e ? `.${e}` : ''}` }; });
+  const used = new Set<string>();
+  return list.map((x) => { let name = x.name; const e = name.match(/(?<=[^/])\.[^./]+$/)?.[0] ?? '', b = name.slice(0, name.length - e.length); for (let k = 2; used.has(name.toLowerCase()); k++) name = `${b} (${k})${e}`; used.add(name.toLowerCase()); return name === x.name ? x : { ...x, name }; });
 }
 export async function saveZip(outs: Out[], name: string) {
   const Z = (await import('jszip')).default, z = new Z();
-  for (const o of uniqueNames(outs)) z.file(safeName(o.name), o.blob);
+  for (const o of uniqueNames(outs.map((x) => ({ ...x, name: safeName(x.name) })))) z.file(o.name, o.blob);
   save(await z.generateAsync({ type: 'blob', compression: 'STORE' }), name);
 }
 export const toBlob = (c: HTMLCanvasElement, type = 'image/png', q?: number) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Ảnh quá lớn, trình duyệt không xử lý được. Thử ảnh nhỏ hơn.'))), type, q));

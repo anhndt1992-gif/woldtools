@@ -1,5 +1,5 @@
 import type { Line } from './pdf';
-import { smart } from './sheet';
+import { typedRows } from './sheet';
 /** Tìm ranh giới cột: các khoảng ngang có chữ ở phần lớn các dòng nhiều ô */
 export function columns(lines: Line[]) {
   const multi = lines.filter((l) => l.cells.length > 1); if (!multi.length) return []; const W = Math.ceil(Math.max(...lines.map((l) => l.x2)) / 2) + 2, cov = new Uint16Array(W); for (const l of multi) for (const c of l.cells) for (let i = Math.floor(c.x / 2); i <= Math.floor(c.x2 / 2) && i < W; i++) cov[i]++;
@@ -8,7 +8,8 @@ export function columns(lines: Line[]) {
 export function toGrid(lines: Line[], cols = columns(lines)): string[][] {
   if (!cols.length) return lines.map((l) => [l.text]); return lines.map((l) => { const r = cols.map(() => ''); for (const c of l.cells) { let k = 0, best = -Infinity; cols.forEach((q, i) => { const o = Math.min(c.x2, q.b) - Math.max(c.x, q.a); if (o > best) { best = o; k = i; } }); const first = cols.findIndex((q) => c.x < q.b); if (c.x2 - c.x > (cols[k].b - cols[k].a) * 1.6 && first >= 0) k = first; r[k] = r[k] ? `${r[k]} ${c.t}` : c.t; } return r; });
 }
-export const typed = (g: string[][]) => g.map((r) => r.map((c) => smart(c)));
+/** Chữ trong bảng ra số, xét kiểu viết số theo cả cột */
+export const typed = typedRows;
 export type Block = { t: 'p'; text: string; size: number; bold: boolean; align: 'left' | 'center' | 'right'; indent: number } | { t: 'table'; rows: string[][]; border: boolean; widths: number[] };
 /** Dựng lại đoạn văn và bảng từ các dòng chữ của một trang */
 export function blocks(lines: Line[], pageW: number): Block[] {
