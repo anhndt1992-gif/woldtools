@@ -72,8 +72,6 @@ Thư quên mật khẩu do hàm `tai-khoan` gửi qua Gmail của quản trị v
 
 Web chạy trên Vercel, khai báo các biến trong `.env.example`. Mỗi ngày Vercel gọi `/api/nhip` một lần để dọn dữ liệu cũ và giữ cơ sở dữ liệu gói miễn phí không bị tạm dừng.
 
-Muốn nút Đưa lên Google của công cụ Tiến độ dự án chạy thẳng thì vào Google Cloud tạo OAuth Client ID loại Web, bật Google Drive API và Google Sheets API (để đặt giờ Việt Nam cho file), thêm địa chỉ web vào mục Authorized JavaScript origins, rồi khai `NEXT_PUBLIC_GOOGLE_CLIENT_ID` trên Vercel và dựng lại.
-
 ## Phần của người khác
 
 Phông IBM Plex Sans, Be Vietnam Pro và Tinos theo giấy phép SIL OFL 1.1 (`public/fonts/OFL.txt`). Bộ tách nền `public/models/selfie_segmenter.tflite` của MediaPipe theo Apache 2.0. Biểu tượng lấy từ Lucide theo giấy phép ISC. Các thư viện nằm trong `package.json`, mỗi thư viện giữ giấy phép riêng của nó.

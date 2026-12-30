@@ -1,31 +1,19 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { copy, save, safeName, toast } from '@/lib/file';
-import { chiaSe, coGoogle, dayLen, gioViet, layVe, linkG, napGoogle, xemTep, xinQuyen, type TepG } from '@/lib/google';
+import { useState } from 'react';
+import { save, safeName } from '@/lib/file';
+import { LEN_GG, MOI_GG, TRANG_GG, VE_GG, type Buoc } from '@/lib/gantt-google';
 import { Drop, friendly, Msg } from '@/tools/ui';
 import { BT } from '../BT';
 import { Hop } from './chung';
-type P = { ten: string; /** file đã đưa lên lần trước */ cu: { id: string; luc: string }; lam: () => Promise<Blob>; luu: (id: string, luc: string) => void; nhanFile: (f: File) => Promise<string>; dong: () => void };
-const gio = (s: string) => new Date(s).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-/** Đưa kế hoạch lên Google Trang tính để cả công ty cùng xem, và lấy phần mọi người sửa về */
-export default function DuaGoogle({ ten, cu, lam, luu, nhanFile, dong }: P) {
-  const [ban, setBan] = useState(''), [loi, setLoi] = useState(''), [ok, setOk] = useState(''), [ai, setAi] = useState('rieng'), [khac, setKhac] = useState<TepG | null>(null), [mat, setMat] = useState(false), [gioMy, setGioMy] = useState(false);
-  useEffect(() => { if (coGoogle) napGoogle().catch((e) => setLoi(friendly(e))); }, []);
-  const chay = async (viec: string, f: () => Promise<void>) => { setBan(viec); setLoi(''); setOk(''); setKhac(null); try { await f(); } catch (e) { if ((e as { ma?: number })?.ma === 404) setMat(true); setLoi(friendly(e)); } finally { setBan(''); } };
-  const len = (id: string, de = false) => chay('Đang đưa lên Google…', async () => {
-    await xinQuyen(); if (id && !de) { const t = await xemTep(id); if (t.xoa) { setMat(true); setLoi('File này đang nằm trong Thùng rác của Drive.'); return; } /* Google tự ghi thêm vài giây sau khi nhận file, nên chỉ tính là có người sửa khi cách trên một phút */ if (Date.parse(t.sua) - Date.parse(cu.luc) > 6e4) { setKhac(t); return; } }
-    const t = await dayLen(await lam(), ten, id); luu(t.id, t.sua); setMat(false); setGioMy(!(await gioViet(t.id))); if (!id && ai !== 'rieng') try { await chiaSe(t.id, ai === 'sua'); } catch { setLoi('File đã lên Google nhưng chưa mở cho người khác xem được, có thể do quy định của công ty bạn. Mở file rồi bấm Chia sẻ để thêm từng người.'); }
-    setOk(id ? 'Đã cập nhật. Ai đang mở file sẽ thấy bản mới, đường dẫn vẫn như cũ.' : 'Đã đưa lên. Gửi đường dẫn bên dưới cho mọi người.');
-  });
-  const ve = () => cu.id && chay('Đang lấy về…', async () => { await xinQuyen(); setOk(await nhanFile(await layVe(cu.id, ten))); });
-  const tai = <button type="button" className="btn" disabled={!!ban} onClick={() => chay('Đang tạo file…', async () => save(await lam(), `${safeName(ten)}.xlsx`))}><BT id="u-tai" />Tải file Excel</button>;
-  const bao = <>{ban && <p role="status" className="soft">{ban}</p>}{ok && <Msg kind="ok">{ok}</Msg>}{loi && <Msg kind="err">{loi}</Msg>}{gioMy && <Msg>Mở file trên Google, chọn <b className="b">Tệp, Cài đặt</b>, đổi Ngôn ngữ thành Việt Nam và Múi giờ thành (GMT+07:00) Hà Nội. Chưa đổi thì ô Hôm nay có lúc chậm một ngày.</Msg>}</>;
-  if (!coGoogle) return <Hop ten="Đưa lên Google Trang tính" dong={dong} rong><p>File Excel tải về mở được ngay trong Google Trang tính, giữ nguyên công thức và thanh tiến độ. Mọi người cùng mở một đường dẫn, sửa số ngày hay phần trăm là sơ đồ tự chạy.</p>
-    <ol className="gt-buoc"><li><p>Tải file về máy.</p>{tai}</li><li><p>Mở <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank" rel="noopener">Google Trang tính</a>, tạo bảng tính trống. Lần sau cập nhật thì mở lại đúng bảng tính này.</p></li><li><p>Chọn <b className="b">Tệp, Nhập, Tải lên</b>, đưa file vừa tải vào, chọn <b className="b">Thay thế bảng tính</b>.</p></li><li><p>Bấm <b className="b">Chia sẻ</b> rồi gửi đường dẫn cho mọi người. Lần sau làm lại bước 1 và 3, đường dẫn vẫn như cũ.</p><p className="small soft">Thấy ô Hôm nay chậm một ngày thì chọn Tệp, Cài đặt, đổi Múi giờ thành (GMT+07:00) Hà Nội.</p></li></ol>{bao}
-    <section className="goc"><h3>Lấy phần mọi người sửa về đây</h3><p className="small soft">Trong Google Trang tính chọn Tệp, Tải xuống, Microsoft Excel. Rồi mở file đó ở đây, đúng dự án sẽ được cập nhật.</p><Drop slim take={false} ext={['xlsx']} onFiles={(f) => chay('Đang đọc file…', async () => setOk(await nhanFile(f[0])))} label="Chọn file vừa tải từ Google" /></section></Hop>;
-  return <Hop ten="Đưa lên Google Trang tính" dong={dong} rong>
-    {!cu.id || mat ? <><p>Tạo một file trong Google Drive của bạn, có đủ công thức và thanh tiến độ. Mọi người mở chung một đường dẫn là nắm được tiến độ.</p><fieldset className="gt-ai"><legend className="lbl">Ai mở được file này?</legend>{([['rieng', 'Chỉ mình tôi', 'Tự thêm từng người sau, bằng nút Chia sẻ trong file.'], ['xem', 'Ai có đường dẫn đều xem được', 'Hợp để gửi vào nhóm chung cho mọi người theo dõi.'], ['sua', 'Ai có đường dẫn đều sửa được', 'Để từng người tự cập nhật phần trăm. Chỉ gửi cho người trong công ty.']] as const).map(([k, t, mo]) => <label key={k} className="chk"><input type="radio" name="ai" checked={ai === k} onChange={() => setAi(k)} /><span>{t}<span className="small soft">{mo}</span></span></label>)}</fieldset>{bao}<div className="bar"><button type="button" className="btn" disabled={!!ban} onClick={() => len('')}><BT id="u-dam-may" />{mat ? 'Tạo file mới trên Google' : 'Đưa lên Google Trang tính'}</button></div></>
-      : <><p>Đã đưa lên lúc {gio(cu.luc)}.</p><div className="bar"><a className="btn alt" href={linkG(cu.id)} target="_blank" rel="noopener"><BT id="g-excel" />Mở trên Google</a><button type="button" className="btn alt" onClick={() => copy(linkG(cu.id))}><BT id="u-chep" />Chép đường dẫn</button></div>
-        {khac ? <Msg>{khac.ai ?? 'Có người'} đã sửa file trên Google lúc {gio(khac.sua)}. Lấy phần đó về trước, hay ghi đè bằng bản ở đây?<span className="bar" style={{ marginTop: 10 }}><button type="button" className="btn sm" onClick={ve}>Lấy về trước</button><button type="button" className="btn red sm" onClick={() => len(cu.id, true)}>Ghi đè</button></span></Msg> : <div className="gt-hai"><div><h3>Vừa sửa ở đây</h3><p className="small soft">Đưa bản mới lên đúng file cũ.</p><button type="button" className="btn" disabled={!!ban} onClick={() => len(cu.id)}><BT id="u-dam-may" />Cập nhật lên Google</button></div><div><h3>Mọi người vừa sửa trên Google</h3><p className="small soft">Lấy số ngày, phần trăm, ghi chú về đây.</p><button type="button" className="btn alt" disabled={!!ban} onClick={ve}><BT id="u-tai" />Lấy về đây</button></div></div>}{bao}</>}
-    <p className="small soft">WoldTools chỉ thấy file do chính nó tạo, không xem được file khác trong Drive của bạn. {tai && <button type="button" className="link" onClick={() => lam().then((b) => save(b, `${safeName(ten)}.xlsx`), (e) => toast(friendly(e)))}>Hoặc tải file Excel về máy</button>}</p></Hop>;
+type P = { ten: string; lam: () => Promise<Blob>; nhanFile: (f: File) => Promise<string>; dong: () => void };
+const Cac = ({ l }: { l: Buoc[] }) => <ol className="gt-buoc">{l.map((b) => <li key={b.ten}><p><b className="b">{b.link ? <a href={b.link} target="_blank" rel="noopener">{b.ten}</a> : b.ten}</b></p><p>{b.lam}</p></li>)}</ol>;
+/** Chỉ cách tự đưa kế hoạch lên Google Trang tính, và nhận lại file mọi người đã sửa */
+export default function DuaGoogle({ ten, lam, nhanFile, dong }: P) {
+  const [ban, setBan] = useState(''), [loi, setLoi] = useState(''), [ok, setOk] = useState('');
+  const chay = async (viec: string, f: () => Promise<void>) => { setBan(viec); setLoi(''); setOk(''); try { await f(); } catch (e) { setLoi(friendly(e)); } finally { setBan(''); } };
+  return <Hop ten="Đưa kế hoạch lên Google Trang tính" dong={dong} rong><p>Cả công ty mở chung một đường dẫn, sửa số ngày hay phần trăm là sơ đồ tự chạy. Các bước này có sẵn trong file Excel, ở trang <b className="b">{TRANG_GG}</b>, nên bạn gửi file cho người khác làm cũng được.</p>
+    <button type="button" className="btn" disabled={!!ban} onClick={() => chay('Đang tạo file…', async () => save(await lam(), `${safeName(ten)}.xlsx`))}><BT id="u-tai" />Tải file Excel</button>
+    <Cac l={LEN_GG} />
+    <section className="goc"><h3>Khi kế hoạch có bản mới</h3><Cac l={MOI_GG} /></section>
+    <section className="goc"><h3>Lấy phần mọi người đã sửa về WoldTools</h3><p>{VE_GG[0].lam} Rồi chọn file đó ở đây, dự án cũ sẽ được cập nhật.</p><Drop slim take={false} ext={['xlsx']} onFiles={(f) => chay('Đang đọc file…', async () => setOk(await nhanFile(f[0])))} label="Chọn file vừa tải từ Google" />{ban && <p role="status" className="soft">{ban}</p>}{ok && <Msg kind="ok">{ok}</Msg>}{loi && <Msg kind="err">{loi}</Msg>}</section></Hop>;
 }

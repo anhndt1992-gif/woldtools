@@ -12,7 +12,7 @@ export type Viec = {
 };
 export type DuAn = {
   ten: string; nganh: string; cty: string; ql: string; tuan: Tuan; /** nghỉ ngày lễ */ le: boolean; /** ngày công ty nghỉ thêm */ nghi: string[];
-  /** tên cột người làm: Người làm, Đội thi công, Bộ phận */ cot: string; viec: Viec[]; /** ngày chốt kế hoạch gốc */ chot: string; /** mã file Google Trang tính đã đưa lên */ gg: string; /** giờ đưa lên lần cuối */ ggLuc: string;
+  /** tên cột người làm: Người làm, Đội thi công, Bộ phận */ cot: string; viec: Viec[]; /** ngày chốt kế hoạch gốc */ chot: string;
 };
 export const TOI_DA = 300, SO_KE_HOACH = 40;
 export const TUAN: [Tuan, string][] = [['mon-fri', 'Thứ hai tới thứ sáu'], ['mon-sat', 'Thứ hai tới thứ bảy'], ['all', 'Cả tuần']];
@@ -33,15 +33,15 @@ export type Luu = Record<string, string | number | boolean | string[]>;
 const S = (v: unknown, n = 200) => (typeof v === 'string' ? v.replace(/[\t\r\n]+/g, ' ').slice(0, n) : ''), kep = (n: number, a: number, b: number, d = a) => (Number.isFinite(n) ? Math.min(b, Math.max(a, Math.round(n))) : d);
 export const maMoi = (co: Set<string>) => { for (;;) { const m = Math.random().toString(36).slice(2, 6).padEnd(4, '0'); if (!co.has(m)) { co.add(m); return m; } } };
 export const viecMoi = (x: Partial<Viec> & { id: string }): Viec => ({ ten: '', cap: 1, nguoi: '', bd: today(), ngay: 1, xong: 0, sau: [], cho: 0, ghi: '', goc: null, ...x });
-export const duAnMoi = (x: Partial<DuAn> = {}): DuAn => ({ ten: '', nganh: 'trong', cty: '', ql: '', tuan: 'mon-sat', le: true, nghi: [], cot: 'Người làm', viec: [], chot: '', gg: '', ggLuc: '', ...x });
+export const duAnMoi = (x: Partial<DuAn> = {}): DuAn => ({ ten: '', nganh: 'trong', cty: '', ql: '', tuan: 'mon-sat', le: true, nghi: [], cot: 'Người làm', viec: [], chot: '', ...x });
 /** Mỗi việc một dòng chữ, các ô cách nhau bằng tab: gọn hơn nhiều so với lưu từng tên ô, vì một mục trong tài khoản chỉ được 90 KB */
-export const goi = (d: DuAn): Luu => ({ ten: d.ten, nganh: d.nganh, cty: d.cty, ql: d.ql, tuan: d.tuan, le: d.le, nghi: d.nghi, cot: d.cot, chot: d.chot, gg: d.gg, gg_luc: d.ggLuc, viec: d.viec.map((v) => [v.id, S(v.ten), v.cap, S(v.nguoi, 80), v.bd, v.ngay, v.xong, v.sau.join(','), v.cho, S(v.ghi, 500), v.goc?.join('/') ?? ''].join('\t')) });
+export const goi = (d: DuAn): Luu => ({ ten: d.ten, nganh: d.nganh, cty: d.cty, ql: d.ql, tuan: d.tuan, le: d.le, nghi: d.nghi, cot: d.cot, chot: d.chot, viec: d.viec.map((v) => [v.id, S(v.ten), v.cap, S(v.nguoi, 80), v.bd, v.ngay, v.xong, v.sau.join(','), v.cho, S(v.ghi, 500), v.goc?.join('/') ?? ''].join('\t')) });
 export function mo(x: Luu): DuAn {
   const co = new Set<string>(), viec = (Array.isArray(x.viec) ? x.viec : []).slice(0, TOI_DA).map((r): Viec => {
     const [id, ten = '', cap, nguoi = '', bd = '', ngay, xong, sau = '', cho, ghi = '', goc = ''] = String(r).split('\t'), g = goc.split('/'), ma = id && !co.has(id) ? (co.add(id), id) : maMoi(co);
     return { id: ma, ten, cap: kep(+cap, 0, 2), nguoi, bd: ngayOn(bd) ? bd : today(), ngay: kep(+ngay, 0, 999, 1), xong: kep(+xong, 0, 100), sau: sau.split(',').filter(Boolean), cho: kep(+cho, -99, 365, 0), ghi, goc: ngayOn(g[0]) && ngayOn(g[1]) ? [g[0], g[1]] : null };
   });
-  return donSau(duAnMoi({ ten: S(x.ten, 120), nganh: S(x.nganh, 30) || 'trong', cty: S(x.cty, 120), ql: S(x.ql, 80), tuan: TUAN.some(([k]) => k === x.tuan) ? (x.tuan as Tuan) : 'mon-sat', le: x.le !== false, nghi: (Array.isArray(x.nghi) ? x.nghi : []).filter(ngayOn).slice(0, 60), cot: S(x.cot, 30) || 'Người làm', viec: chuanCap(viec), chot: ngayOn(x.chot) ? x.chot : '', gg: S(x.gg, 100), ggLuc: S(x.gg_luc, 40) }));
+  return donSau(duAnMoi({ ten: S(x.ten, 120), nganh: S(x.nganh, 30) || 'trong', cty: S(x.cty, 120), ql: S(x.ql, 80), tuan: TUAN.some(([k]) => k === x.tuan) ? (x.tuan as Tuan) : 'mon-sat', le: x.le !== false, nghi: (Array.isArray(x.nghi) ? x.nghi : []).filter(ngayOn).slice(0, 60), cot: S(x.cot, 30) || 'Người làm', viec: chuanCap(viec), chot: ngayOn(x.chot) ? x.chot : '' }));
 }
 /** Bỏ các mối nối trỏ vào việc không còn */
 export function donSau(d: DuAn): DuAn { const co = new Set(d.viec.map((v) => v.id)); return { ...d, viec: d.viec.map((v) => (v.sau.every((s) => co.has(s) && s !== v.id) ? v : { ...v, sau: v.sau.filter((s) => co.has(s) && s !== v.id) })) }; }

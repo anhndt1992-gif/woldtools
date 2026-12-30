@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { nghiLe, workdays } from '@/lib/dates';
 import { docExcel, ghepFile, ghiExcel, tuDan } from '@/lib/gantt-excel';
+import { LEN_GG, MOI_GG, NHO_GG, TRANG_GG, VE_GG } from '@/lib/gantt-google';
 import { mauDangChay, NGANH, TRONG, tuMau } from '@/lib/gantt-mau';
 import { baoCao, boChot, buoc, canY, chot, chu, chuanCap, chuSau, chuyen, dem, docSau, doi, doiBac, doiCa, doiViec, duAnMoi, gian, goi, goVong, lich, mo, noi, so, tachMa, thut, tron, viecMoi, xep, type DuAn, type Viec } from '@/lib/gantt';
 
@@ -138,14 +139,18 @@ describe('file Excel', () => {
     r = await sua((_, n) => { for (let j = 3; n.getCell(j, 1).value || n.getCell(j, 2).value; j++) if (+(n.getCell(j, 1).value as Date) === +U('2026-09-02')) n.getCell(j, 1).value = null; }); expect(r.d.le).toBe(false); expect(r.k.c.lam(so('2026-09-02'))).toBe(true); expect(r.k.c.lam(so('2026-04-30'))).toBe(false);
   });
   it('mở lại file đồng nghiệp sửa trong lúc trên web cũng vừa sửa: giữ cả hai', async () => {
-    const d = D([V('g', { cap: 0, ten: 'Phần  móng' }), V('a', { ngay: 5, ghi: 'hai\ndòng' }), V('b', { ngay: 3, sau: ['a'] }), V('c', { ngay: 2, sau: ['b'] }), V('e', { ngay: 2, bd: '2026-06-15' }), V('h', { ngay: 1, sau: ['e'] })], { gg: 'G1', nganh: 'xay-dung' }), w = new E.Workbook(); await w.xlsx.load(await (await ghiExcel([{ id: 'p', d }], '2026-06-01')).arrayBuffer());
+    const d = D([V('g', { cap: 0, ten: 'Phần  móng' }), V('a', { ngay: 5, ghi: 'hai\ndòng' }), V('b', { ngay: 3, sau: ['a'] }), V('c', { ngay: 2, sau: ['b'] }), V('e', { ngay: 2, bd: '2026-06-15' }), V('h', { ngay: 1, sau: ['e'] })], { nganh: 'xay-dung' }), w = new E.Workbook(); await w.xlsx.load(await (await ghiExcel([{ id: 'p', d }], '2026-06-01')).arrayBuffer());
     const doc = async () => (await docExcel(await file(new Blob([await w.xlsx.writeBuffer()])))), s = w.worksheets[0]; const duoi = (x: DuAn) => (goi(x).viec as string[]).map((y) => y.split('\t').slice(5).join().replace('\n', ' ')); expect(duoi(ghepFile(d, (await doc()).ds[0]))).toEqual(duoi(d));
     // Trên web: a 60%, e dời ngày, thêm việc mới, xoá h. Trong file: b 80%, c 4 ngày, a đổi người
     let web: DuAn = { ...d, ten: 'Tên mới', viec: [...d.viec.map((v) => (v.id === 'a' ? { ...v, xong: 60 } : v.id === 'e' ? { ...v, bd: '2026-06-22' } : v)).filter((v) => v.id !== 'h'), V('moi', { ngay: 6, bd: '2026-06-24' })] }; s.getCell('G9').value = 0.8; s.getCell('E10').value = 4; s.getCell('C8').value = 'Lan';
-    let r = ghepFile(web, (await doc()).ds[0]); const v = (id: string) => r.viec.find((x) => x.id === id)!; expect([r.ten, r.gg, r.nganh, r.viec.map((x) => x.id).join()]).toEqual(['Tên mới', 'G1', 'xay-dung', 'g,a,b,c,e,moi']); expect(v('a')).toMatchObject({ xong: 60, nguoi: 'Lan', ngay: 5 }); expect([v('b').xong, v('c').ngay, v('e').bd, v('moi').ngay]).toEqual([80, 4, '2026-06-22', 6]);
+    let r = ghepFile(web, (await doc()).ds[0]); const v = (id: string) => r.viec.find((x) => x.id === id)!; expect([r.ten, r.nganh, r.viec.map((x) => x.id).join()]).toEqual(['Tên mới', 'xay-dung', 'g,a,b,c,e,moi']); expect(v('a')).toMatchObject({ xong: 60, nguoi: 'Lan', ngay: 5 }); expect([v('b').xong, v('c').ngay, v('e').bd, v('moi').ngay]).toEqual([80, 4, '2026-06-22', 6]);
     // Đồng nghiệp xoá hẳn dòng b, web vừa đổi số ngày của a nên ngày của b dời theo: b vẫn phải mất, c giữ ngày cũ chứ không nhảy về hôm nay
     web = { ...d, viec: d.viec.map((x) => (x.id === 'a' ? { ...x, ngay: 6 } : x)) }; s.spliceRows(9, 1); s.getCell('D9').value = { formula: 'WORKDAY.INTL(#REF!,1)', result: { error: '#REF!' } } as never; const x = await doc(); r = ghepFile(web, x.ds[0]); expect(r.viec.map((y) => y.id).join()).toBe('g,a,c,e,h'); expect(v('c')).toMatchObject({ sau: [], bd: '2026-06-11', ngay: 4 }); expect(v('a').ngay).toBe(6); expect(x.ghiChu.join()).toMatch(/1 việc mất việc đứng trước/);
     expect(ghepFile(web, { d }).viec[1].ngay).toBe(5);
+  });
+  it('file nào cũng có trang hướng dẫn đưa lên Google, đủ từng bước; xoá trang đó thì mở lại vẫn nhận đúng dự án', async () => {
+    const d = D([V('a', { cap: 0, ngay: 5 }), V('b', { cap: 0, ngay: 3, sau: ['a'] })]), nap = async (b: Blob) => { const w = new E.Workbook(); await w.xlsx.load(await b.arrayBuffer()); return w; };
+    for (const ds of [[{ id: 'p', d }], [{ id: 'p', d }, { id: 'q', d: { ...d, ten: TRANG_GG } }]]) { const w = await nap(await ghiExcel(ds)), s = w.getWorksheet(TRANG_GG)!, chuS: string[] = []; expect(s.state).toBe('visible'); s.eachRow((r) => r.eachCell((c) => { chuS.push(c.text); })); for (const b of [...LEN_GG, ...MOI_GG, ...VE_GG]) { expect(chuS).toContain(b.ten); expect(chuS).toContain(b.lam); } for (const x of NHO_GG) expect(chuS).toContain(x); expect(s.getCell('B4').hyperlink).toBe('https://sheets.new'); w.removeWorksheet(s.id); const r = await docExcel(await file(new Blob([await w.xlsx.writeBuffer()]))); expect(r.ds.map((x) => [x.id, x.d.viec.length])).toEqual(ds.map((x) => [x.id, 2])); expect(r.ghiChu).toEqual([]); }
   });
   it('gõ nhầm Sau việc thành chờ vòng tròn: chỉ bỏ đúng chỗ đó và báo, không mất mối nối nào khác', async () => {
     const d = D([V('a', { cap: 0, ngay: 5 }), V('b', { cap: 0, ngay: 3, sau: ['a'], cho: 2 }), V('c', { cap: 0, ngay: 2, sau: ['b'] }), V('e', { cap: 0, ngay: 2, sau: ['c'] })]), w = new E.Workbook(); await w.xlsx.load(await (await ghiExcel([{ id: 'p', d }], '2026-06-01')).arrayBuffer()); const s = w.worksheets[0]; s.getCell('H8').value = s.getCell('A9').value; const x = await docExcel(await file(new Blob([await w.xlsx.writeBuffer()]))), r = ghepFile(d, x.ds[0], x.ghiChu);

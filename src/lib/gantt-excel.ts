@@ -2,6 +2,7 @@ import type { DataValidation, Worksheet } from 'exceljs';
 import { nganh } from './gantt-mau';
 import { boChot, buoc, canY, chu, chuanCap, chuSau, dem, doi, doiViec, donSau, duAnMoi, goi, goVong, lich as lichCua, maMoi, mo, ngayOn, ngayVN, so, tachMa, TEN_TT, TOI_DA, tron, viecMoi, xep, type DuAn, type KQ, type Lich, type Luu, type Viec } from './gantt';
 import { docNgay, today } from './dates';
+import { LEN_GG, MOI_GG, NHO_GG, TRANG_GG, VE_GG, type Buoc } from './gantt-google';
 import { fromPaste, headerAt, readBook, sheetName, tableOf, text, toD, toNum, type Cell, type Sheet } from './sheet';
 import { key } from './text';
 
@@ -15,7 +16,7 @@ const ngay = (n: number) => new Date(n * 864e5), to = (c: string) => ({ type: 'p
 export type Muc = { id: string; d: DuAn };
 
 export async function ghiExcel(ds: Muc[], homNay = today()): Promise<Blob> {
-  const E = (await import('exceljs')).default, wb = new E.Workbook(), used = new Set([NGHI.toLowerCase(), '_wt', 'cách dùng', 'các dự án']), nay = so(homNay); wb.creator = 'WoldTools'; wb.calcProperties.fullCalcOnLoad = true;
+  const E = (await import('exceljs')).default, wb = new E.Workbook(), used = new Set([NGHI.toLowerCase(), '_wt', 'cách dùng', 'các dự án', TRANG_GG.toLowerCase()]), nay = so(homNay); wb.creator = 'WoldTools'; wb.calcProperties.fullCalcOnLoad = true;
   const ten = ds.map(({ d }) => sheetName(d.ten || 'Dự án', used)), kq = ds.map(({ d }) => xep(d, homNay)), giay = { orientation: 'landscape' as const, paperSize: 8 as never, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } }, tong = ds.length > 1 ? wb.addWorksheet('Các dự án', { views: [{ state: 'frozen', ySplit: 4, xSplit: 1, showGridLines: false }], pageSetup: giay }) : null;
   const cuoiD = ds.map(({ d }, i) => ghiDuAn(wb.addWorksheet(ten[i], { views: [{ state: 'frozen', ySplit: H0, xSplit: 2, showGridLines: false }], pageSetup: { ...giay, printTitlesRow: `${H0 - 1}:${H0}` }, properties: { outlineProperties: { summaryBelow: false, summaryRight: false } } }), d, kq[i], i));
   if (tong) ghiTong(tong, ds, kq, ten, cuoiD, nay);
@@ -24,8 +25,9 @@ export async function ghiExcel(ds: Muc[], homNay = today()): Promise<Blob> {
     lich[i] = l.map((x) => x[0]).join(); wn.getCell(1, a).value = ds.length > 1 ? `Ngày nghỉ: ${d.ten}` : 'Ngày nghỉ (thêm, bớt ở cột ngày thì lịch tự tính lại)'; wn.getCell(1, a).font = { bold: true, color: { argb: `FF${MUC}` } }; ['Ngày', 'Lý do'].forEach((h, j) => { const c = wn.getCell(2, a + j); c.value = h; c.font = { bold: true }; c.fill = to(NEN); });
     l.forEach(([n, t], j) => { wn.getCell(3 + j, a).value = ngay(n); wn.getCell(3 + j, a + 1).value = t; }); for (let r = 3; r < 3 + DONG_NGHI; r++) wn.getCell(r, a).numFmt = 'dd/mm/yyyy'; wn.getColumn(a).width = 13; wn.getColumn(a + 1).width = 34;
   });
-  const h = wb.addWorksheet('Cách dùng'); h.getColumn(1).width = 110; ['Cách dùng file này', 'Ghi tiến độ: sửa cột "% xong". Thanh Gantt và tình trạng tự đổi theo ngày hôm nay.', 'Đổi số ngày làm: sửa cột "Số ngày". Các việc phía sau tự dời theo.', 'Việc không phải chờ việc nào: gõ thẳng ngày vào cột "Bắt đầu". Việc đang chờ việc khác thì ô này là công thức, muốn dời thì sửa cột "Chờ thêm" (số âm là làm gối đầu).', 'Đổi cột "Sau việc" trong file này thì ngày chưa dời ngay. Mở lại file trong WoldTools, web sẽ xếp lại theo việc phải xong trước.', 'Lỡ gõ đè ngày lên ô có công thức thì ô đó đứng yên. Mở lại file trong WoldTools, web hiểu là bạn muốn dời việc tới ngày đó và lịch tự chạy tiếp.', 'Thêm việc: chèn một dòng giữa giai đoạn, chép nguyên dòng phía trên xuống rồi sửa chữ, số.', 'Xem quãng khác: sửa ô vàng "Xem từ ngày". Muốn nhìn rộng hơn thì sửa ô vàng "Mỗi cột mấy ngày" thành 7 (theo tuần) hoặc 1 (theo ngày).', 'Ngày công ty nghỉ: thêm vào cuối cột ngày ở trang "Ngày nghỉ".', 'Mở trên Google Trang tính mà ô "Hôm nay" chậm một ngày: chọn Tệp, Cài đặt, đổi Ngôn ngữ thành Việt Nam và Múi giờ thành (GMT+07:00) Hà Nội.', 'Đưa ngược vào WoldTools: mở công cụ Tiến độ dự án, bấm Tạo dự án mới, kéo xuống mục "Đã có file kế hoạch?" rồi chọn file này. Dự án cũ sẽ được cập nhật chứ không thành dự án thứ hai. Đừng xoá các cột ẩn và trang ẩn "_wt" vì web dựa vào đó để nhận lại từng việc.'].forEach((s, i) => { const c = h.getCell(i + 1, 1); c.value = s; c.alignment = { wrapText: true, vertical: 'top' }; if (!i) c.font = { bold: true, size: 14, color: { argb: `FF${MUC}` } }; });
-  const x = wb.addWorksheet('_wt', { state: 'hidden' }); ds.forEach(({ id, d }, i) => { x.getCell(i + 1, 1).value = JSON.stringify({ v: 1, id, trang: ten[i], lich: lich[i], ...goi({ ...d, viec: [], gg: '', ggLuc: '' }) });
+  ghiGoogle(wb.addWorksheet(TRANG_GG, { properties: { tabColor: { argb: 'FF1A7547' } }, views: [{ showGridLines: false }], pageSetup: { ...giay, paperSize: 9 as never, fitToHeight: 1 } }));
+  const h = wb.addWorksheet('Cách dùng'); h.getColumn(1).width = 110; ['Cách dùng file này', 'Ghi tiến độ: sửa cột "% xong". Thanh Gantt và tình trạng tự đổi theo ngày hôm nay.', 'Đổi số ngày làm: sửa cột "Số ngày". Các việc phía sau tự dời theo.', 'Việc không phải chờ việc nào: gõ thẳng ngày vào cột "Bắt đầu". Việc đang chờ việc khác thì ô này là công thức, muốn dời thì sửa cột "Chờ thêm" (số âm là làm gối đầu).', 'Đổi cột "Sau việc" trong file này thì ngày chưa dời ngay. Mở lại file trong WoldTools, web sẽ xếp lại theo việc phải xong trước.', 'Lỡ gõ đè ngày lên ô có công thức thì ô đó đứng yên. Mở lại file trong WoldTools, web hiểu là bạn muốn dời việc tới ngày đó và lịch tự chạy tiếp.', 'Thêm việc: chèn một dòng giữa giai đoạn, chép nguyên dòng phía trên xuống rồi sửa chữ, số.', 'Xem quãng khác: sửa ô vàng "Xem từ ngày". Muốn nhìn rộng hơn thì sửa ô vàng "Mỗi cột mấy ngày" thành 7 (theo tuần) hoặc 1 (theo ngày).', 'Ngày công ty nghỉ: thêm vào cuối cột ngày ở trang "Ngày nghỉ".', `Muốn cả công ty cùng xem, cùng sửa: làm theo trang "${TRANG_GG}".`, 'Đưa ngược vào WoldTools: mở công cụ Tiến độ dự án, bấm Tạo dự án mới, kéo xuống mục "Đã có file kế hoạch?" rồi chọn file này. Dự án cũ sẽ được cập nhật chứ không thành dự án thứ hai. Đừng xoá các cột ẩn và trang ẩn "_wt" vì web dựa vào đó để nhận lại từng việc.'].forEach((s, i) => { const c = h.getCell(i + 1, 1); c.value = s; c.alignment = { wrapText: true, vertical: 'top' }; if (!i) c.font = { bold: true, size: 14, color: { argb: `FF${MUC}` } }; });
+  const x = wb.addWorksheet('_wt', { state: 'hidden' }); ds.forEach(({ id, d }, i) => { x.getCell(i + 1, 1).value = JSON.stringify({ v: 1, id, trang: ten[i], lich: lich[i], ...goi({ ...d, viec: [] }) });
     // Các việc lúc xuất: sau này mở lại thì biết ô nào người ta sửa trong file, ô nào vừa sửa trên web. Một ô Excel chứa được khoảng 32.000 chữ nên chia khúc
     const c = lichCua(d), l = JSON.stringify(goi(chuanHoa(d, (v) => ngayLam(c, v.bd))).viec); for (let j = 0; j * 30000 < l.length; j++) x.getCell(i + 1, j + 2).value = l.slice(j * 30000, (j + 1) * 30000); });
   return new Blob([await xepThe(await wb.xlsx.writeBuffer() as ArrayBuffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -34,6 +36,15 @@ export async function ghiExcel(ds: Muc[], homNay = today()): Promise<Blob> {
 async function xepThe(b: ArrayBuffer): Promise<ArrayBuffer> {
   const z = await (await import('jszip')).default.loadAsync(b); for (const n of Object.keys(z.files)) if (/^xl\/worksheets\/sheet\d+\.xml$/.test(n)) { const s = await z.file(n)!.async('string'), cap = Math.max(0, ...[...s.matchAll(/ outlineLevel="(\d)"/g)].map((x) => +x[1])), m = s.replace(/(<pageSetUpPr[^>]*\/>)(<outlinePr[^>]*\/>)/, '$2$1').replace(/(<row [^>]*?) collapsed="1"/g, '$1').replace(/ outlineLevelRow="\d"/, ` outlineLevelRow="${cap}"`); if (m !== s) z.file(n, m); }
   return z.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+}
+
+/** Trang chỉ cách tự đưa file lên Google Trang tính, để khách gửi file cho ai người đó cũng làm được */
+function ghiGoogle(ws: Worksheet) {
+  [6, 32, 96].forEach((w, i) => { ws.getColumn(i + 1).width = w; }); let r = 1; const cao = (s: string) => Math.max(1, Math.ceil(s.length / 112)) * 17 + 9;
+  const dau = (s: string) => { r++; const c = ws.getCell(r, 1); c.value = s; c.font = { bold: true, size: 13, color: { argb: `FF${MUC}` } }; ws.getRow(r).height = 24; r++; };
+  const buoc = (l: Buoc[]) => l.forEach((b, i) => { const [a, t, x] = [1, 2, 3].map((c) => ws.getCell(r, c)); a.value = i + 1; a.font = { bold: true, color: { argb: 'FFFFFFFF' } }; a.fill = to(MUC); a.alignment = { horizontal: 'center', vertical: 'middle' }; t.value = b.link ? { text: b.ten, hyperlink: b.link } : b.ten; t.font = b.link ? { bold: true, underline: true, color: { argb: 'FF1F3FAE' } } : { bold: true }; x.value = b.lam; for (const c of [t, x]) { c.alignment = { wrapText: true, vertical: 'middle', indent: 1 }; } for (const c of [a, t, x]) c.border = { bottom: vien }; ws.getRow(r).height = cao(b.lam); r++; });
+  ws.getCell('A1').value = TRANG_GG; ws.getCell('A1').font = { bold: true, size: 18, color: { argb: `FF${MUC}` } }; ws.getRow(1).height = 30; ws.getCell('A2').value = 'Cả công ty mở chung một đường dẫn, sửa số ngày hay phần trăm là sơ đồ tự chạy.'; r = 2;
+  dau('Lần đầu đưa lên'); buoc(LEN_GG); dau('Khi kế hoạch có bản mới'); buoc(MOI_GG); dau('Lấy phần mọi người đã sửa về WoldTools'); buoc(VE_GG); dau('Cần nhớ'); for (const s of NHO_GG) { ws.getCell(r, 2).value = s; ws.getRow(r).height = 20; r++; }
 }
 
 /** Bước nhảy của cột: một ngày, một tuần… sao cho cả dự án nằm gọn */
@@ -127,7 +138,7 @@ const chuanHoa = (d: DuAn, bd = (v: Viec) => v.bd): DuAn => { const m = lamSach(
 const ngayLam = (c: Lich, s: string) => { const x = so(s); return c.lam(x) ? s : chu(buoc(c, x, 1)); };
 /** Mở lại file đã xuất: ghép phần sửa trong file vào bản đang có trên web chứ không đè, kẻo mất phần vừa sửa trên web. Hai bên cùng sửa một ô thì theo file, vì người ta vừa chủ động mở file đó */
 export function ghepFile(web: DuAn, x: { d: DuAn; luc?: Luu }, ghiChu: string[] = []): DuAn {
-  if (!x.luc) return { ...x.d, nganh: web.nganh, gg: web.gg, ggLuc: web.ggLuc };
+  if (!x.luc) return { ...x.d, nganh: web.nganh };
   // Bản lúc xuất ghi ngày làm kế tiếp, còn trên web có thể vẫn cất đúng ngày nghỉ: so theo lịch lúc xuất, kẻo tưởng một bên đã dời việc
   const luc = mo(x.luc), c = lichCua(luc), cu = new Map(luc.viec.map((v) => [v.id, v.bd])), w = chuanHoa(web, (v) => (ngayLam(c, v.bd) === cu.get(v.id) ? cu.get(v.id)! : v.bd)), bdW = new Map(w.viec.map((v, i) => [v.id, [v.bd, web.viec[i].bd]]));
   const m = mo(tron(x.luc, goi(chuanHoa(x.d)), goi(w))), ngay = new Map([web, x.d].flatMap((d) => xep(d).dong.map((r) => [r.v.id, r.bd] as const))), bo: Viec[] = [];

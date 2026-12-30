@@ -8,7 +8,7 @@ import { dangMo, ghi, moCongCu } from '@/lib/so-lieu';
 import { countUse } from '@/lib/usage';
 const XemTruoc = dynamic(() => import('@/components/gantt/XemTruoc'), { loading: () => <p className="dang-mo">Đang vẽ sơ đồ mẫu…</p> });
 /** Lời mời ở cổng của công cụ phải có tài khoản */
-const LOI_KHOA = ['Mẫu kế hoạch cho 12 ngành: xây dựng, sản xuất, xuất nhập khẩu, phần mềm, sự kiện…', 'Kéo thanh trên sơ đồ để dời ngày, các việc sau tự chạy theo', 'Biết ngay việc nào trễ, ai đang ôm nhiều việc, dự án xong ngày nào', 'Tải ra Excel có công thức sống, đưa lên Google Trang tính cho cả công ty cùng xem'];
+const LOI_KHOA = ['Mẫu kế hoạch cho 12 ngành: xây dựng, sản xuất, xuất nhập khẩu, phần mềm, sự kiện…', 'Kéo thanh trên sơ đồ để dời ngày, các việc sau tự chạy theo', 'Biết ngay việc nào trễ, ai đang ôm nhiều việc, dự án xong ngày nào', 'Tải ra Excel có công thức sống, kèm hướng dẫn đưa lên Google Trang tính cho cả công ty cùng xem'];
 const CalcTool = dynamic(() => import('./CalcTool'), { loading: () => <p className="dang-mo">Đang mở…</p> });
 const MODS: Record<string, () => Promise<Record<string, unknown>>> = {
   'pdf-pages': () => import('./impl/pdf-pages'), 'pdf-edit': () => import('./impl/pdf-edit'), 'pdf-convert': () => import('./impl/pdf-convert'), office: () => import('./impl/office'), excel: () => import('./impl/excel'),
