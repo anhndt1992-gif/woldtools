@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { leave } from '@/lib/notebook';
-import { cloud } from '@/lib/supabase';
+import { cloud, coPhien } from '@/lib/supabase';
 export type Me = { id: string; mail: string; ten: string; quanTri: boolean };
 /** Lỗi đăng nhập viết theo cách người dùng hiểu */
 export function authErr(e: unknown) {
@@ -12,7 +12,7 @@ export function authErr(e: unknown) {
 }
 /** null: đang hỏi; false: chưa đăng nhập; 'loi': có phiên nhưng máy chủ chưa trả lời, không được đẩy qua trang Đăng nhập kẻo nhảy vòng tròn */
 export function useMe(): [Me | null | false | 'loi', (m: Me) => void] {
-  const [me, setMe] = useState<Me | null | false | 'loi'>(null), co = () => !!localStorage.getItem('wt-phien');
+  const [me, setMe] = useState<Me | null | false | 'loi'>(null), co = coPhien;
   useEffect(() => {
     let on = true; const xong = (x: Me | false | 'loi') => { if (on) setMe(x); };
     (async () => {

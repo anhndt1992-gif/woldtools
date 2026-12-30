@@ -1,4 +1,4 @@
-import type { PhieuExcel } from './dich-vu';
+import type { PhieuExcel } from './dich-vu-qt';
 import { parseNum } from './number';
 /* Phần đang sửa dở của phiếu Excel ở trang quản trị. Mỗi ô nhớ cả chữ đang gõ (nay) lẫn chữ lúc bắt đầu sửa (goc),
    nhờ vậy biết ô nào có sửa thật, và biết khi máy khác vừa đổi đúng ô đó. Giữ trên máy này tới khi lưu, bỏ hoặc đăng xuất. */

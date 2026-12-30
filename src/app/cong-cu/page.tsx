@@ -6,7 +6,7 @@ import { ToolCards } from '@/components/The';
 import { byGroup, GROUPS, TOOLS } from '@/tools/registry';
 export const metadata: Metadata = { title: 'Tất cả công cụ văn phòng', description: `${TOOLS.length} công cụ PDF, Word, Excel, lương thuế, scan, ảnh, VietQR dùng miễn phí ngay trên trình duyệt.`, alternates: { canonical: '/cong-cu' } };
 export default function Page() {
-  return <div className="wrap"><Crumb items={[['Trang chủ', '/'], ['Tất cả công cụ']]} /><div className="dau"><h1>Tất cả công cụ</h1><p>{TOOLS.length} công cụ, dùng miễn phí và không giới hạn lượt. Bấm ngôi sao để ghim công cụ hay dùng ra trang chủ.</p></div>
+  return <div className="wrap"><Crumb items={[['Trang chủ', '/'], ['Tất cả công cụ']]} /><div className="dau"><h1>Tất cả công cụ</h1><p>{TOOLS.length} công cụ, dùng miễn phí và không giới hạn lượt. Bấm ngôi sao để gom công cụ hay dùng vào <Link href="/yeu-thich" prefetch={false}>Yêu thích</Link>.</p></div>
     <nav className="nhay" aria-label="Nhảy tới nhóm">{GROUPS.map((g) => <a key={g.id} href={`#${g.id}`}><BT id={`g-${g.id}`} />{g.name}</a>)}</nav>
     {GROUPS.map((g) => <section key={g.id} id={g.id} className="cum"><div className="head"><h2>{g.name}</h2><Link href={`/nhom/${g.id}`} prefetch={false}>Xem riêng nhóm này</Link></div><ToolCards list={byGroup(g.id).map((t) => t.slug)} /></section>)}</div>;
 }

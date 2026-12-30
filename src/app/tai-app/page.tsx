@@ -12,7 +12,7 @@ export const dynamic = 'force-static';
 export const metadata: Metadata = { title: 'Tải app WoldTools cho điện thoại, máy tính', description: 'Cài WoldTools như một app trên Android, iPhone, Windows và Mac. Mở nhanh, dùng được khi mất mạng, nhận file từ Zalo.', alternates: { canonical: '/tai-app' } };
 /** File tĩnh mà công cụ cần, đọc lúc dựng trang. Bỏ bảng chữ Trung, Nhật, Hàn của PDF (1,1 MB, ít người cần) */
 const tep = (d: string) => (readdirSync(join(/* turbopackIgnore: true */ process.cwd(), 'public', d), { recursive: true }) as string[]).map((f) => `/${d}/${f.replace(/\\/g, '/')}`).filter((f) => /\.(mjs|js|wasm|icc|pfb|ttf|woff2|svg|png|webp|jpg|xlsx)$/.test(f) && !/cmaps|nowasm/.test(f));
-const DS = [...['vendor', 'fonts', 'icon', 'mau'].flatMap(tep), '/', '/cong-cu', '/mau', '/so-tay', '/tai-app', '/gioi-thieu', '/ung-ho', ...GROUPS.map((g) => `/nhom/${g.id}`), ...ROLES.map((r) => `/viec/${r.id}`), ...TOOLS.map((t) => `/cong-cu/${t.slug}`), ...MAU.map((m) => `/mau/${m.slug}`)];
+const DS = [...['vendor', 'fonts', 'icon', 'mau'].flatMap(tep), '/', '/cong-cu', '/yeu-thich', '/mau', '/so-tay', '/tai-app', '/gioi-thieu', '/ung-ho', ...GROUPS.map((g) => `/nhom/${g.id}`), ...ROLES.map((r) => `/viec/${r.id}`), ...TOOLS.map((t) => `/cong-cu/${t.slug}`), ...MAU.map((m) => `/mau/${m.slug}`)];
 /** Dùng mẫu nhận chữ, mẫu tách người khá nặng, chỉ tải khi dùng tới */
 const CAN_MANG = ['ocr-anh', 'ocr-pdf', 'anh-the', 'xoa-nen-anh'].map((s) => TOOL_MAP[s]);
 const DUOC: [string, string, string][] = [

@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '', KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? '';
 /** Chưa nối cơ sở dữ liệu thì công cụ vẫn chạy bình thường, chỉ tắt phần tài khoản */
 export const hasCloud = !!URL_ && !!KEY;
+/** Máy này đang có phiên đăng nhập. Trình duyệt chặn lưu thì coi như chưa đăng nhập */
+export const coPhien = () => { try { return !!localStorage.getItem('wt-phien'); } catch { return false; } };
 let c: Promise<SupabaseClient> | null = null;
 export const cloud = () => (c ??= import('@supabase/supabase-js').then((m) => {
   const s = m.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'wt-phien' } });
@@ -11,7 +13,7 @@ export const cloud = () => (c ??= import('@supabase/supabase-js').then((m) => {
 /** Khoá công khai chỉ đi trong đầu mục apikey; Authorization dành cho phiên đăng nhập */
 const head = { 'Content-Type': 'application/json', apikey: KEY };
 export const callFn = async <T,>(name: string, body: unknown): Promise<T> => {
-  const token = localStorage.getItem('wt-phien') ? (await (await cloud()).auth.getSession()).data.session?.access_token : undefined;
+  const token = coPhien() ? (await (await cloud()).auth.getSession()).data.session?.access_token : undefined;
   const r = await fetch(`${URL_}/functions/v1/${name}`, { method: 'POST', headers: token ? { ...head, Authorization: `Bearer ${token}` } : head, body: JSON.stringify(body) }).catch(() => { throw new Error('Mạng chập chờn. Kiểm tra mạng rồi thử lại.'); });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.loi ?? 'Máy chủ đang bận. Thử lại sau ít phút.'); return j as T;
 };

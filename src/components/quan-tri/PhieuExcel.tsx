@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { today, vn } from '@/lib/dates';
-import { BUOC, buocSau, CACH_GOI, canGap, cauNhan, deBai, DV, goiSan, soDep, tenViec, TRANG_THAI, TT, xepPhieu, zaloCua, type Goi, type PhieuExcel as P, type TrangThai } from '@/lib/dich-vu';
+import { BUOC, DV, soDep, tenViec, TRANG_THAI, TT, type TrangThai } from '@/lib/dich-vu';
+import { buocSau, CACH_GOI, canGap, cauNhan, deBai, goiSan, VIEC_BUOC, xepPhieu, zaloCua, type Goi, type PhieuExcel as P } from '@/lib/dich-vu-qt';
 import { copy, toast } from '@/lib/file';
 import { chonTrung, donSua, docSua, ghepSua, ghiSua, moiSua, oDaSua, oTrung, O_SUA, phanGui, soGia, TEN_O, type OSua } from '@/lib/phieu-nhap';
 import { SITE } from '@/lib/site';
@@ -15,7 +16,7 @@ const gio = (s: string) => new Date(s).toLocaleString('vi-VN', { day: '2-digit',
 type Loc = 'mo' | TrangThai;
 /* Gọi khách là anh, chị hay bạn: nhớ theo từng phiếu trên máy này */
 const GOI = 'wt:px-goi', docGoi = (): Record<string, Goi> => { try { return JSON.parse(localStorage.getItem(GOI) ?? '{}') ?? {}; } catch { return {}; } }, ghiGoi = (id: number, g: Goi) => { try { localStorage.setItem(GOI, JSON.stringify({ ...docGoi(), [id]: g })); } catch { /* máy chặn lưu */ } };
-/** Bàn làm việc với phiếu làm file Excel: bên trái là hàng chờ, việc gấp nằm trên; bên phải là một phiếu với đủ thứ cần để xử lý */
+/** Bàn làm việc với phiếu của Dịch vụ làm file: bên trái là hàng chờ, việc gấp nằm trên; bên phải là một phiếu với đủ thứ cần để xử lý */
 export default function PhieuExcel({ fail, again, d }: { fail: (s: string) => void; again: () => void; d: SoLieu | null }) {
   const [l, setL] = useState<P[] | null>(null), [loc, setLoc] = useState<Loc>('mo'), [mo, setMo] = useState<number | null>(null), /** bước vừa bị đổi từ máy khác */ [doiBuoc, setDoiBuoc] = useState<{ id: number; tt: TrangThai } | null>(null), ct = useRef<HTMLDivElement>(null), ds = useRef<HTMLUListElement>(null), lan = useRef(0);
   const load = useCallback(async () => { const m = ++lan.current; try { const { data, error } = await (await cloud()).from('yeu_cau_excel').select(COT).order('id', { ascending: false }).limit(500); if (error) throw error; if (m === lan.current) { setL(data as P[]); if (data.length < 500) donSua(data.map((x) => x.id as number)); } } catch (e) { fail(authErr(e)); setL((x) => x ?? []); } }, [fail]);
@@ -56,7 +57,7 @@ function Mot({ y, luu, xoa, dong, bao }: { y: P; bao: string; luu: (y: P, s: Par
     <ol className="px-buoc" aria-label="Các bước">{BUOC.map((b, i) => <li key={b} className={b === y.trang_thai ? 'nay' : BUOC.indexOf(y.trang_thai) > i ? 'da' : ''} aria-current={b === y.trang_thai ? 'step' : undefined}>{TT[b].qt}</li>)}</ol>
     {bao && <Msg kind="err">{bao}</Msg>}{y.trang_thai === 'huy' && <Msg>Phiếu này đã dừng.</Msg>}{cu && doi && <Msg>Phiếu này còn phần sửa dở từ lần trước, chưa lưu. <button type="button" className="link" onClick={() => setD(moiSua(y))}>Bỏ phần sửa dở</button></Msg>}
     <section><h3>Khách viết</h3><p className="nd">{y.noi_dung}</p><p className="small soft">{y.can_truoc ? `Cần trước ngày ${vn(y.can_truoc)}. ` : 'Không ghi ngày cần. '}{y.co_file ? 'Có file, khách gửi qua Zalo.' : 'Chưa có file.'}</p></section>
-    <section><h3>Việc của bước này</h3><ol className="px-viec">{t.viec.map((v) => <li key={v}>{v}</li>)}</ol>{y.trang_thai !== 'huy' && <button type="button" className="btn alt" onClick={() => copy(deBai(nay))}><BT id="u-chep" />Chép đề bài cho Claude</button>}</section>
+    <section><h3>Việc của bước này</h3><ol className="px-viec">{VIEC_BUOC[t.id].map((v) => <li key={v}>{v}</li>)}</ol>{y.trang_thai !== 'huy' && <button type="button" className="btn alt" onClick={() => copy(deBai(nay))}><BT id="u-chep" />Chép đề bài cho Claude</button>}</section>
     <section className="px-o"><h3>Giá, hẹn, ghi chú</h3>{trung.length > 0 && <Msg kind="err">Trong lúc sửa dở ở đây, máy khác đã đổi {trung.map((k, i) => <span key={k}>{i > 0 && ', '}{TEN_O[k]} thành “{k === 'hen_giao' && y.hen_giao ? vn(y.hen_giao) : k === 'gia' && y.gia !== null ? `${y.gia.toLocaleString('vi-VN')} đồng` : y[k] || 'trống'}”</span>)}. <span className="bar" style={{ marginTop: 8 }}><button type="button" className="btn alt sm" onClick={() => { setD(chonTrung(d, y, false)); setLoi(null); }}>Lấy bản mới</button><button type="button" className="btn alt sm" onClick={() => { setD(chonTrung(d, y, true)); setLoi(null); }}>Giữ phần đang sửa</button></span></Msg>}<div className="hai"><Fld label="Giá báo (đồng)"><MoneyInput value={gia} set={go('gia')} placeholder="Chưa báo" /></Fld><Fld label="Hẹn gửi bản dùng thử"><input type="date" value={hen} onChange={(e) => go('hen_giao')(e.target.value)} /></Fld></div>{saiGia && <Msg kind="err">Giá này chưa đọc được. Ghi số như 1.500.000 hoặc 1tr5.</Msg>}
       <Fld label="Ghi chú riêng" hint="Chỉ quản trị viên thấy. Có đi kèm trong đề bài cho Claude."><textarea rows={3} maxLength={4000} value={gc} onChange={(e) => go('ghi_chu')(e.target.value)} /></Fld><Fld label="Lời nhắn cho khách" hint="Khách đọc được khi xem tiến độ bằng mã phiếu."><textarea rows={2} maxLength={500} value={ln} onChange={(e) => go('loi_nhan')(e.target.value)} /></Fld>
       <div className="bar"><button type="button" className="btn alt" disabled={!doi || dang || saiGia} onClick={() => lam({}, 'Đã lưu')}>{doi ? 'Lưu thay đổi' : 'Đã lưu'}</button></div>{loi?.cho === 'luu' && <Msg kind="err">{loi.chu}</Msg>}</section>

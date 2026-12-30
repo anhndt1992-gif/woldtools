@@ -1,0 +1,2 @@
+/* Thông tin chung của dịch vụ. Để riêng vì đầu trang, menu ở mọi trang đều dùng, khỏi kéo theo cả phiếu và câu hỏi */
+export const DV = { duong: '/dich-vu-lam-file', /** địa chỉ dùng tới 29/12/2026, next.config.ts chuyển sang địa chỉ mới */ cu: '/lam-file-excel', ten: 'Dịch vụ làm file', /** cho chỗ hẹp như thanh dưới điện thoại */ ngan: 'Làm file', nguoi: 'Tuấn Anh', zalo: '0903836902', so: '0903 836 902', link: 'https://zalo.me/0903836902', /** ảnh người làm file ở đầu trang, để trống thì không hiện */ anh: '/anh/tuan-anh.webp' };

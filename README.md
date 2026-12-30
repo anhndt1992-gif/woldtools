@@ -4,7 +4,7 @@ Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, sc
 
 Web: https://woldtools.vercel.app
 
-File người dùng mở được xử lý ngay trên trình duyệt, không tải lên máy chủ. Máy chủ chỉ giữ sổ tay của người có đăng nhập, góp ý, phiếu nhờ làm file Excel và số liệu cộng dồn theo ngày (không kèm danh tính).
+File người dùng mở được xử lý ngay trên trình duyệt, không tải lên máy chủ. Máy chủ chỉ giữ sổ tay của người có đăng nhập, góp ý, phiếu của Dịch vụ làm file và số liệu cộng dồn theo ngày (không kèm danh tính).
 
 ## Chạy trên máy
 
@@ -48,8 +48,8 @@ node tests/trinh-duyet/quet-man-hinh.mjs    # mọi trang ở 6 khổ màn hình
 | `src/lib/` | Phần xử lý dùng chung: PDF, Excel, ảnh, đọc chữ, âm lịch, VietQR |
 | `src/templates/` | 28 mẫu Word và 13 mẫu Excel |
 | `src/components/so-tay/` | Sổ tay: việc cần làm, ghi chú, danh bạ, thu chi |
-| `src/components/quan-tri/` | Trang quản trị: số liệu, phiếu Excel, góp ý, tài khoản, thông báo |
-| `src/lib/dich-vu.ts`, `src/components/dich-vu/` | Dịch vụ làm file Excel: loại việc, phiếu yêu cầu, xem tiến độ |
+| `src/components/quan-tri/` | Trang quản trị: số liệu, phiếu dịch vụ, góp ý, tài khoản, thông báo |
+| `src/lib/dich-vu.ts`, `src/components/dich-vu/` | Dịch vụ làm file, làm web: loại việc, phiếu yêu cầu, xem tiến độ |
 | `src/lib/so-lieu.ts` | Đếm ẩn danh theo ngày |
 | `public/sw.js` | Giúp cài web vào máy và mở được khi mất mạng |
 | `supabase/` | Bảng, quyền truy cập và hàm máy chủ `tai-khoan` |

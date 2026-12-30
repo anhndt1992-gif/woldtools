@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { DV } from '@/lib/dich-vu';
+import { DV } from '@/lib/dv';
 import { copy } from '@/lib/file';
 import { PAY } from '@/lib/site';
 import { ghi, vaoWeb } from '@/lib/so-lieu';
@@ -20,7 +20,7 @@ export default function CaPhe() {
       <div className="dau"><div><h2 id="ca-phe">Mời mình một ly cà phê</h2><p className="soft" style={{ marginTop: 5 }}>WoldTools miễn phí và không giới hạn lượt dùng. Nếu web giúp được việc cho bạn, một ly cà phê sẽ giúp mình trả tiền máy chủ và làm thêm công cụ.</p></div><button type="button" className="icon" aria-label="Đóng" onClick={() => d.current?.close()}><BT id="u-dong" /></button></div>
       <div className="ma"><img src={MA} width={900} height={900} loading="lazy" alt="Mã VietQR ủng hộ WoldTools" /><span>Mở app ngân hàng, quét mã, nhập số tiền tuỳ bạn</span></div>
       <dl><dt>Ngân hàng</dt><dd>{PAY.bank}</dd><dt>Số tài khoản</dt><dd className="num">{PAY.account}</dd><dt>Người nhận</dt><dd>{PAY.name}</dd></dl>
-      <div className="bar"><button type="button" className="btn" onClick={() => { copy(PAY.account); ghi('ca_phe', 'chep'); }}><BT id="u-chep" />Chép số tài khoản</button><a className="btn alt" href={MA} download="moi-ca-phe-woldtools.png" onClick={() => ghi('ca_phe', 'tai_ma')}><BT id="u-tai" />Tải ảnh mã QR</a></div>
+      <div className="bar"><button type="button" className="btn" onClick={() => { copy(PAY.account); ghi('ca_phe', 'chep'); }}><BT id="u-chep" />Chép số TK</button><a className="btn alt" href={MA} download="moi-ca-phe-woldtools.png" onClick={() => ghi('ca_phe', 'tai_ma')}><BT id="u-tai" />Tải ảnh mã QR</a></div>
       <p className="small soft">Đang dùng điện thoại? Tải ảnh mã về, mở app ngân hàng, chọn quét mã rồi lấy ảnh từ thư viện.</p>
     </div></dialog></>;
 }

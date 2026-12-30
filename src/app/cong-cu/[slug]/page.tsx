@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PinBtn } from '@/components/bits';
+import { NutThich } from '@/components/Sao';
 import { BT, O } from '@/components/BT';
 import { MoiCaPhe } from '@/components/CaPhe';
 import { NhoLam } from '@/components/dich-vu/NhoLam';
@@ -20,7 +20,7 @@ const TO_MAU: Record<string, string[]> = { 'luong-gross-net': ['bang-luong', 'ho
 export default async function Page({ params }: P) {
   const t = TOOL_MAP[(await params).slug]; if (!t) notFound(); const g = GROUPS.find((x) => x.id === t.group)!, rel = lienQuan(t.slug, t.group), mau = TO_MAU[t.slug] ?? [], file = t.ext !== undefined && !['tao-ma-qr'].includes(t.slug);
   const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, description: t.desc, url: `${SITE.url}/cong-cu/${t.slug}`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'vi', offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' } };
-  return <div className="wrap"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} /><Crumb items={[['Trang chủ', '/'], [g.name, `/nhom/${g.id}`], [t.name]]} /><div className="toolhead"><O id={t.slug} dac /><div><h1>{t.name}</h1><p>{t.desc}</p></div><PinBtn slug={t.slug} /></div>
+  return <div className="wrap"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} /><Crumb items={[['Trang chủ', '/'], [g.name, `/nhom/${g.id}`], [t.name]]} /><div className="toolhead"><O id={t.slug} dac /><div><h1>{t.name}</h1><p>{t.desc}</p></div><NutThich slug={t.slug} /></div>
     <div className="tool"><ToolHost slug={t.slug} /></div>{file && <p className="private"><BT id="u-khien" />File được xử lý ngay trên máy bạn, không tải lên đâu cả. Đóng trang là hết.</p>}
     <div className="after">{!!t.how.length && <section><h2>Cách dùng</h2><ol className="how">{t.how.map((h) => <li key={h}>{h}</li>)}</ol></section>}<section><h2>Việc liên quan</h2><ToolCards list={rel} />{!!mau.length && <div style={{ marginTop: 12 }}><MauCards list={mau} /></div>}</section>{t.group === 'excel' && <NhoLam ten="Việc này lặp lại hằng tháng?" loi="Nhờ làm một file riêng, tháng nào cũng chỉ việc dán số vào." loai={LOAI_VIEC.find((v) => v.san?.includes(`/cong-cu/${t.slug}`))?.id} />}<section className="camon"><p><b>WoldTools miễn phí và không giới hạn lượt dùng.</b> <span className="soft">Công cụ này giúp được bạn thì mời mình một ly cà phê nhé.</span></p><MoiCaPhe /></section></div></div>;
 }

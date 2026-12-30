@@ -80,10 +80,11 @@ for (const [ten, vercel, mang] of [['', false, 'co'], [' (mã đặt như trên 
 
 thu('/gioi-thieu', 'web cập nhật thì phần đã lưu tự đổi theo bản mới, mã thừa bị dọn', (t) => cua(async (c) => {
   const p = t.page, ban = () => p.evaluate(async () => { const k = await caches.open('wt-trang-v1'), o = []; for (const q of await k.keys()) if (!q.url.endsWith('/__wt')) o.push((await k.match(q)).headers.get('x-wt-ban')); return [...new Set(o)].join(); });
-  await san(p, c.url + '/'); for (const [d, v] of [['/cong-cu/nen-zip', 'l1'], ['/mau', 'l1'], ['/__wt', 'xong']]) eq(await p.evaluate(async ([d, v]) => (await (await fetch(d, { headers: { 'x-wt-viec': v } })).json()).ok, [d, v]), true, d);
+  await san(p, c.url + '/'); /* bản cũ của trang đã dời địa chỉ: không được chặn các trang sau nó */ await p.evaluate(async () => { const k = await caches.open('wt-trang-v1'), r = await k.match(location.origin + '/'); await k.put(location.origin + '/lam-file-excel', new Response(await r.text(), { headers: r.headers })); });
+  for (const [d, v] of [['/cong-cu/nen-zip', 'l1'], ['/mau', 'l1'], ['/__wt', 'xong']]) eq(await p.evaluate(async ([d, v]) => (await (await fetch(d, { headers: { 'x-wt-viec': v } })).json()).ok, [d, v]), true, d);
   await p.evaluate(async () => (await caches.open('wt-ma-v1')).put('/_next/static/chunks/cu-khong-dung.js', new Response('1'))); const cu = await ban(); ok(cu && !cu.includes(','), `mã bản: ${cu}`);
   c.html = (s) => s.replace(/(\\"b\\":\\")[\w-]+(\\"\}\\n")/, '$1ban-moi-123$2'); await p.goto(`${c.url}/gioi-thieu`); await cho(async () => (await ban()) === 'ban-moi-123', 'trang đã lưu chưa đổi sang bản mới', 30000);
-  await cho(async () => !JSON.stringify(await kho(p)).includes('cu-khong-dung'), 'mã thừa chưa dọn'); c.mang = 'dut'; await p.goto(`${c.url}/cong-cu/nen-zip`); await t.up('phu-luc.pdf'); await t.main.locator('.btn:not(.alt)').first().click(); ok((await t.outs()).length > 0, 'công cụ đã lưu sẵn mà chưa mở lần nào phải chạy được khi mất mạng');
+  await cho(async () => !JSON.stringify(await kho(p)).includes('cu-khong-dung'), 'mã thừa chưa dọn'); ok(!JSON.stringify(await kho(p)).includes('/lam-file-excel'), 'bản sao của trang đã dời vẫn còn'); c.mang = 'dut'; await p.goto(`${c.url}/cong-cu/nen-zip`); await t.up('phu-luc.pdf'); await t.main.locator('.btn:not(.alt)').first().click(); ok((await t.outs()).length > 0, 'công cụ đã lưu sẵn mà chưa mở lần nào phải chạy được khi mất mạng');
 }), { loi: LOI });
 
 thu('/tai-app', 'trình duyệt cho cài thì có nút cài một chạm', async (t) => {

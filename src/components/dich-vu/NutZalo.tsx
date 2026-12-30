@@ -1,6 +1,6 @@
 'use client';
 import { BT } from '@/components/BT';
-import { DV } from '@/lib/dich-vu';
+import { DV } from '@/lib/dv';
 import { copy } from '@/lib/file';
 import { ghi } from '@/lib/so-lieu';
 /** Mở Zalo của người làm file. Zalo không nhận chữ soạn sẵn qua đường dẫn nên chép vào bộ nhớ tạm trước, khách chỉ việc dán */

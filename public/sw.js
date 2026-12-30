@@ -52,7 +52,7 @@ async function banMoi(ban) {
   const c = await mo(TRANG), n = self.navigator.connection, { luc } = await doc(); if (!c || dangDoi || (luc && (n?.saveData || n?.type === 'cellular'))) return; // đang dùng 4G thì để dành tới lúc có Wi-Fi
   dangDoi = true;
   try {
-    if (luc) for (const q of await c.keys()) { const r = q.url === SO ? null : await c.match(q); if (r && r.headers.get('x-wt-ban') !== ban) await luuTrang(q.url, ban); }
+    if (luc) for (const q of await c.keys()) { const r = q.url === SO ? null : await c.match(q); if (r && r.headers.get('x-wt-ban') !== ban) await luuTrang(q.url, ban).catch((x) => { if (/^(200|404|410)$/.test(x.message)) return c.delete(q); throw x; }); } // trang đã dời hay đã bỏ thì xoá bản cũ, đừng để nó chặn các trang sau
     await ghiSo(luc ? { ban, luc: Date.now() } : { ban }); await don();
   } catch { /* mất mạng giữa chừng: chưa ghi bản mới nên lần sau làm tiếp */ } finally { dangDoi = false; }
 }
@@ -161,11 +161,12 @@ async function nhanFile(q) {
 async function ngoaiTuyen() {
   const an = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), l = []; let nha = false;
   try { const c = await caches.open(TRANG); for (const q of await c.keys()) { const p = new URL(q.url).pathname; if (p === '/') nha = true; else if (p.startsWith('/cong-cu/') && l.length < 12) { const t = /<h1[^>]*>([^<]+)</.exec(await (await c.match(q)).text())?.[1]; if (t) l.push(`<li><a href="${an(p)}">${t}</a></li>`); } } } catch { /* chưa có gì */ }
-  const s = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đang mất mạng | WoldTools</title><style>
+  const s = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đang mất mạng | WoldTools</title><script>try{var m=localStorage.getItem('wt:mau');if(m==='toi'||(m==='may'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.mau='toi'}catch(e){}</script><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f9;color:#18213a;font:400 16px/1.55 "Segoe UI",system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:48px 20px}
 h1{font-size:1.5rem;line-height:1.25;margin:20px 0 8px}h2{font-size:1.05rem;margin:28px 0 8px}p{margin:0;color:#525d75}.nut{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 button,.nut a{font:600 1rem/1.25 inherit;font-family:inherit;min-height:44px;padding:10px 20px;border-radius:8px;border:1px solid #1f3fae;background:#1f3fae;color:#fff;cursor:pointer;text-decoration:none}.nut a{background:#fff;color:#1f3fae;border-color:#b3bed3}
 ul{margin:0;padding:0;list-style:none;background:#fff;border:1px solid #d5dce8;border-radius:8px}li+li{border-top:1px solid #e6ebf3}li a{display:block;padding:11px 14px;color:#1f3fae;text-decoration:none}svg{width:44px;height:44px;display:block}:focus-visible{outline:3px solid #4f6fd6;outline-offset:2px}
+[data-mau=toi]{color-scheme:dark}[data-mau=toi] body{background:#10172a;color:#e7ebf5}[data-mau=toi] p{color:#a9b4cd}[data-mau=toi] button{background:#3559d8;border-color:#3559d8}[data-mau=toi] .nut a{background:#1a2338;color:#9db4ff;border-color:#475784}[data-mau=toi] ul{background:#1a2338;border-color:#2f3b5a}[data-mau=toi] li+li{border-color:#27324d}[data-mau=toi] li a{color:#9db4ff}
 </style></head><body><main><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 5.5h10.500l3.500 4.500h14v18H2z" fill="#1f3fae"/><path d="M6.700 14.500l3 9 3.700-8.500 3.700 8.500 3-9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24.700" cy="22.200" r="2" fill="#ffe45c"/></svg>
 <h1>Đang mất mạng</h1><p>Trang này chưa được lưu trong máy nên cần có mạng để mở lần đầu.</p><div class="nut"><button type="button" onclick="location.reload()">Thử lại</button>${nha ? '<a href="/">Về trang chủ</a>' : ''}</div>${l.length ? `<h2>Vẫn mở được khi mất mạng</h2><ul>${l.join('')}</ul>` : ''}</main><script>addEventListener('online',function(){location.reload()})</script></body></html>`;
   return new Response(s, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" } });

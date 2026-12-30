@@ -2,7 +2,7 @@ import type { Role } from '@/tools/registry';
 export type MauInfo = { slug: string; name: string; kind: 'word' | 'excel'; group: string; desc: string; kw: string; roles: Role[] };
 const w = (slug: string, name: string, group: string, desc: string, kw: string, roles: Role[]): MauInfo => ({ slug, name, kind: 'word', group, desc, kw, roles });
 const x = (slug: string, name: string, desc: string, kw: string, roles: Role[]): MauInfo => ({ slug, name, kind: 'excel', group: 'Bảng Excel có sẵn công thức', desc, kw, roles });
-const HC = 'Văn bản hành chính', NS = 'Nhân sự, đơn từ', TC = 'Tiền nong, bàn giao', HD = 'Hợp đồng';
+const HC = 'Văn bản hành chính', NS = 'Nhân sự, đơn từ', TC = 'Tài chính, bàn giao', HD = 'Hợp đồng';
 /** Chỉ thông tin để tìm và liệt kê. Nội dung mẫu Word nằm ở word.ts, mẫu Excel do scripts/mau-excel.mjs tạo ra. */
 export const MAU: MauInfo[] = [
   w('cong-van', 'Công văn', HC, 'Công văn gửi khách hàng, đối tác, cơ quan nhà nước.', 'official letter gửi thư văn thư', ['hanh-chinh']),

@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { search, type Found } from '@/lib/search';
 import { ghi } from '@/lib/so-lieu';
-import { recent } from '@/lib/usage';
+import { recent, thich } from '@/lib/usage';
 import { HOT, TOOL_MAP } from '@/tools/registry';
 import { BT, O } from './BT';
-/** Chưa gõ gì thì gợi ý công cụ vừa dùng, rồi tới công cụ hay dùng */
-const goiY = (): Found[] => [...new Set([...recent().filter((s) => TOOL_MAP[s]).slice(0, 4), ...HOT.map((t) => t.slug)])].slice(0, 7).map((s) => ({ href: `/cong-cu/${s}`, name: TOOL_MAP[s].name, desc: TOOL_MAP[s].desc, mau: false, id: s }));
+/** Chưa gõ gì thì gợi ý công cụ vừa dùng, công cụ yêu thích, rồi tới công cụ nhiều người dùng */
+const goiY = (): Found[] => [...new Set([...recent().filter((s) => TOOL_MAP[s]).slice(0, 3), ...thich().filter((s) => TOOL_MAP[s]).slice(0, 4), ...HOT.map((t) => t.slug)])].slice(0, 7).map((s) => ({ href: `/cong-cu/${s}`, name: TOOL_MAP[s].name, desc: TOOL_MAP[s].desc, mau: false, id: s }));
 export default function Find() {
   const [q, setQ] = useState(''), [open, setOpen] = useState(false), [at, setAt] = useState(-1), [goi, setGoi] = useState<Found[]>([]), r = useRouter(), path = usePathname(), box = useRef<HTMLDivElement>(null), inp = useRef<HTMLInputElement>(null), id = useId(), dq = useDeferredValue(q), co = !!q.trim(), tim = useMemo(() => search(dq, 9), [dq]), hits = co ? tim : goi;
   useEffect(() => { setOpen(false); setQ(''); }, [path]); useEffect(() => setAt(dq.trim() ? 0 : -1), [dq]);

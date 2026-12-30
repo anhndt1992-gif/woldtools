@@ -14,6 +14,8 @@ export default {
   poweredByHeader: false,
   reactStrictMode: true,
   env: { NEXT_PUBLIC_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7) },
+  /** Địa chỉ cũ của trang dịch vụ đã gửi cho khách. Phần sau dấu ? như mã phiếu được giữ nguyên */
+  async redirects() { return [{ source: '/lam-file-excel', destination: '/dich-vu-lam-file', permanent: true }]; },
   async headers() {
     return [
       { source: '/:path*', headers: [

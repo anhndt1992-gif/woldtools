@@ -34,7 +34,7 @@ export async function copy(text: string) {
 }
 let timer = 0;
 export function toast(s: string, act?: [string, () => void]) {
-  document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = s; if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { d.remove(); act[1](); }; d.append(b); } document.body.append(d);
+  document.querySelector('.toast')?.remove(); const tu = document.activeElement as HTMLElement | null, d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = s; if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0]; b.onclick = () => { d.remove(); act[1](); /* nút vừa bấm đã mất: trả con trỏ bàn phím về chỗ trước đó */ setTimeout(() => { if (document.activeElement === document.body && tu?.isConnected) tu.focus({ preventScroll: true }); }, 0); }; d.append(b); } document.body.append(d);
   clearTimeout(timer); timer = window.setTimeout(() => d.remove(), act ? 7000 : 2400);
 }
 /** In một phần tử: chép ra khung riêng để không dính giao diện web */

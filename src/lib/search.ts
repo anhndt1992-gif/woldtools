@@ -1,6 +1,6 @@
-import { TOOLS } from '@/tools/registry';
+import { GROUPS, TOOLS } from '@/tools/registry';
 import { MAU } from '@/templates/list';
-import { DV } from './dich-vu';
+import { DV } from './dv';
 import { deaccent } from './text';
 export type Found = { href: string; name: string; desc: string; mau: boolean; /** mã biểu tượng */ id: string };
 const STOP = new Set('cach de cho cua va hoac the nao sao muon can toi minh giup online mien phi cong cu phan mem web nhanh bang may khong duoc bi lam'.split(' '));
@@ -18,7 +18,10 @@ const IDX = [
   ...TOOLS.map((t) => ({ id: t.slug, href: `/cong-cu/${t.slug}`, name: t.name, desc: t.desc, mau: false, S: t.slug.replace(/-/g, ' '), nw: cat(t.name), kw: cat(t.kw), dw: cat(t.desc), hot: t.hot ? Math.max(0, 14 - t.hot) / 5 : 0 })),
   ...MAU.map((m) => ({ id: `m-${m.kind}`, href: `/mau/${m.slug}`, name: `Mẫu ${m.name.charAt(0).toLowerCase()}${m.name.slice(1)}`, desc: m.desc, mau: true, S: m.slug.replace(/-/g, ' '), nw: cat(m.name), kw: cat(`mẫu ${m.kind} ${m.kw}`), dw: cat(m.desc), hot: 0 })),
   // Dịch vụ xếp sau công cụ miễn phí, trừ khi người tìm nói rõ là muốn nhờ, thuê hay sửa
-  { id: 'pdf-sang-excel', href: DV.duong, name: 'Nhờ làm file Excel', desc: 'Dịch vụ có phí: làm file riêng, sửa file đang lỗi, báo giá trước.', mau: false, S: 'nho lam file excel', nw: cat('Nhờ làm file Excel'), kw: cat('thuê sửa file excel bị lỗi dịch vụ làm excel theo yêu cầu thiết kế viết macro vba công thức báo lỗi'), dw: cat(''), hot: -4 },
+  { id: 'u-dich-vu', href: DV.duong, name: 'Dịch vụ làm file, làm web', desc: 'Có phí, báo giá trước: làm file Excel riêng, sửa file đang lỗi, làm trang web.', mau: false, S: 'dich vu lam file', nw: cat('Dịch vụ làm file, làm web'), kw: cat('nhờ làm trang web làm web bán hàng làm file excel thuê sửa file excel bị lỗi dịch vụ làm excel theo yêu cầu thiết kế viết macro vba công thức báo lỗi thiết kế web website trang web landing page web app làm powerpoint slide bài trình chiếu làm file word'), dw: cat(''), hot: -4 },
+  { id: 'u-sao', href: '/yeu-thich', name: 'Yêu thích', desc: 'Những công cụ bạn đã bấm ngôi sao, gom về một chỗ.', mau: false, S: 'yeu thich', nw: cat('Yêu thích'), kw: cat('đã ghim danh sách ghim công cụ hay dùng của tôi đánh dấu sao favorite bookmark'), dw: cat(''), hot: -4 },
+  // Nhóm công cụ: để dưới công cụ, chỉ lên khi gõ đúng tên nhóm
+  ...GROUPS.map((g) => ({ id: `g-${g.id}`, href: `/nhom/${g.id}`, name: `Nhóm ${g.name}`, desc: 'Xem cả nhóm công cụ.', mau: false, S: `nhom ${g.id.replace(/-/g, ' ')}`, nw: cat(g.name), kw: cat('nhóm'), dw: cat(''), hot: -12 })),
 ].map((x) => ({ ...x, sw: x.S.split(' '), N: { p: noi(x.nw, 'p'), g: noi(x.nw, 'g') }, K: { p: noi(x.kw, 'p'), g: noi(x.kw, 'g') } }));
 type Muc = (typeof IDX)[number];
 const one = (w: Tu, x: Muc) => { const p = w.p.length > 1; if (x.nw.some((q) => bang(w, q))) return 10; if (!w.dau && x.sw.includes(w.p)) return 8; if (p && x.nw.some((q) => dau(w, q))) return 7; if (x.kw.some((q) => bang(w, q, true))) return 6; if (p && x.kw.some((q) => dau(w, q, true))) return 4; if (x.dw.some((q) => bang(w, q))) return 2; return w.p.length > 2 && x.dw.some((q) => dau(w, q)) ? 1.5 : 0; };
@@ -33,10 +36,14 @@ function chay(raw: Tu[]) {
   // Đã có kết quả khớp tốt thì bỏ những kết quả chỉ dính một chữ trong phần mô tả
   return out.filter((r) => r.s >= out[0].s * 0.3);
 }
-// "nhờ làm bảng chấm công": nói rõ là muốn nhờ người làm thì đưa dịch vụ lên đầu, theo sau là công cụ và mẫu cho chính việc đó. "thue" không dấu là thuế nên không tính
-const NHO = /^(?:nhờ|thuê|nho)\s+(?:ai\s+)?(?:làm|sửa|viết|tạo|lập|lam|sua|viet|tao|lap)\s+(.+)$/, VIEC_EXCEL = /\b(excel|bang tinh|bang theo doi|luong|kho|cong no|cham cong|bao gia|bao cao|bieu do|macro|cong thuc|thu chi|so lieu|du lieu)\b/, VIEC_LA = /\b(pdf|word|powerpoint|slide|scan|anh|video|hop dong|thuc tap|tot nghiep)\b/;
+// "nhờ làm bảng chấm công", "thuê làm web": nói rõ là muốn nhờ người làm thì đưa dịch vụ lên đầu, theo sau là công cụ và mẫu cho chính việc đó. "thue" không dấu thường là thuế, chỉ tính là thuê khi nói rõ thuê làm web, file, Excel, Word
+const THUE = /^thue\s+(?:ai\s+)?(?:lam|sua|viet|tao|dung|thiet ke)\s+((?:trang\s+|file\s+|bai\s+)?(?:web|website|landing|excel|word|powerpoint|slide|macro)\b.*)$/, NHO = /^(?:nhờ|thuê|nho)\s+(?:ai\s+)?(?:làm|sửa|viết|tạo|lập|dựng|thiết kế|lam|sua|viet|tao|lap|dung|thiet ke)\s+(.+)$/, VIEC_NHAN = /\b(web|website|landing|word|powerpoint|slide|trinh chieu|excel|bang tinh|bang theo doi|luong|kho|cong no|cham cong|bao gia|bao cao|bieu do|macro|cong thuc|thu chi|so lieu|du lieu)\b/, VIEC_LA = /\b(pdf|scan|anh|video|hop dong|thuc tap|tot nghiep)\b/;
+/** Gõ "trang web", "làm trang web", "website bán hàng" là đang tìm người làm web. "trang web tính lương" lại là đang tìm công cụ: bỏ chữ trang web rồi tìm phần còn lại. Nhóm 1: có chữ làm, tạo; nhóm 2: phần còn lại */
+const WEB = /^(?:(?:can|muon|nho|tim)\s+)?(?:nguoi\s+)?((?:lam|tao|viet|dung|xay|thiet ke|code)\s+)?(?:trang web|web\s?site|landing page|web\s?app|web(?= ban hang))\b\s*(.*)$/, WEB_LA = /^(?:$|ban hang|gioi thieu|cong ty|doanh nghiep|cua hang|shop|ca nhan|cho (?:cong ty|cua hang|shop|minh|toi)|rieng|theo yeu cau|gia re|tron goi|dep)/;
 export function search(q: string, max = 9): Found[] {
-  const nho = NHO.exec(q.normalize('NFC').trim().toLowerCase())?.[1], viec = nho ? deaccent(nho) : ''; if (nho && VIEC_EXCEL.test(viec) && !VIEC_LA.test(viec)) { const x = IDX.find((y) => y.href === DV.duong)!; return [{ href: x.href, name: x.name, desc: x.desc, mau: false, id: x.id }, ...search(nho, max).filter((y) => y.href !== DV.duong)].slice(0, max); }
+  const cau = q.normalize('NFC').trim().toLowerCase(), nho = (NHO.exec(cau) ?? THUE.exec(cau))?.[1], viec = nho ? deaccent(nho) : '', web = nho ? null : WEB.exec(deaccent(cau).replace(/\s+/g, ' ')), con = web?.[2] ? cau.split(/\s+/).slice(-web[2].split(' ').length).join(' ') : '';
+  if (web && con && !web[1] && !WEB_LA.test(web[2])) { const l = search(con, max); if (l.length) return l; }
+  if (web || (nho && VIEC_NHAN.test(viec) && !VIEC_LA.test(viec))) { const x = IDX.find((y) => y.href === DV.duong)!; return [{ href: x.href, name: x.name, desc: x.desc, mau: false, id: x.id }, ...(web && !con ? [] : search(nho ?? con, max).filter((y) => y.href !== DV.duong))].slice(0, max); }
   const raw = cat(q); if (!raw.length) return []; let out = chay(raw);
   if (!out.length && raw.some((x) => x.dau)) out = chay(raw.map((x) => tu(x.p))); // gõ sai hoặc thiếu dấu
   return out.slice(0, max).map(({ x }) => ({ href: x.href, name: x.name, desc: x.desc, mau: x.mau, id: x.id }));

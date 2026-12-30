@@ -4,7 +4,7 @@ export const GROUPS = [
   { id: 'giay-to', name: 'Word, giấy tờ', desc: 'Trộn thư, sửa font chữ cũ, thay chữ hàng loạt trong file Word.' },
   { id: 'excel', name: 'Excel, dữ liệu', desc: 'Gộp, tách, lọc trùng, dò tìm, tổng hợp mà không cần viết hàm.' },
   { id: 'luong-thue', name: 'Lương, thuế, bảo hiểm', desc: 'Tính theo quy định đang có hiệu lực, có ghi văn bản và ngày áp dụng.' },
-  { id: 'ban-hang', name: 'Bán hàng, tiền nong', desc: 'VietQR, báo giá, phiếu thu, tem nhãn, giá bán, vay trả góp.' },
+  { id: 'ban-hang', name: 'Kinh doanh, tài chính', desc: 'VietQR, báo giá, phiếu thu, tem nhãn, giá bán, vay trả góp.' },
   { id: 'quet', name: 'Quét, ảnh thẻ, QR', desc: 'Dùng điện thoại chụp giấy tờ thành bản scan, làm ảnh thẻ, đọc chữ trong ảnh.' },
   { id: 'anh', name: 'Ảnh', desc: 'Nén, đổi cỡ, đổi định dạng, che thông tin, tách chữ ký.' },
   { id: 'van-ban', name: 'Văn bản', desc: 'Đếm chữ, dọn văn bản, lọc dòng, so sánh hai bản.' },

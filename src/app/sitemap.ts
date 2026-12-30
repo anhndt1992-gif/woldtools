@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { DV } from '@/lib/dich-vu';
+import { DV } from '@/lib/dv';
 import { hasCloud } from '@/lib/supabase';
 import { SITE } from '@/lib/site';
 import { MAU } from '@/templates/list';

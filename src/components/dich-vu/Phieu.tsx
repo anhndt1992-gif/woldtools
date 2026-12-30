@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BT } from '@/components/BT';
 import { today, vn } from '@/lib/dates';
-import { boHoiTrong, cauViec, chuanSdt, DV, LOAI_VIEC, loiNgay, tenViec, themHoi, tuViet, VIEC, type LoaiViec } from '@/lib/dich-vu';
+import { boHoiTrong, cauViec, chuanSdt, DV, LOAI_VIEC, loiNgay, NHOM_VIEC, tenViec, themHoi, tuViet, VIEC, type LoaiViec } from '@/lib/dich-vu';
 import { copy } from '@/lib/file';
 import { ghi } from '@/lib/so-lieu';
 import { goi, hasCloud } from '@/lib/supabase';
@@ -48,7 +48,7 @@ export default function Phieu({ san }: { san: Record<string, string> }) {
     <div className="xl-hang"><i aria-hidden="true">2</i><div><h3>Theo dõi phiếu</h3><p className="soft">Bạn giữ mã này. Lúc nào cần thì nhập vào mục <a href="#tien-do">Xem tiến độ</a> bên dưới.</p><button type="button" className="link" onClick={() => { setMa(''); setNd(''); setLoai(''); setNgay(''); setFile(false); tay.current = false; }}>Gửi phiếu khác</button></div></div></div>;
   return <form ref={f} className="xl-to" noValidate onSubmit={(e) => { e.preventDefault(); if (!dang) gui(); }}>
     <fieldset className="xl-hang"><i aria-hidden="true">1</i><div><legend><h3>Bạn cần làm gì?</h3></legend><Loi k="loai" dau />
-      <div className="nhom-viec"><div><p>Làm file mới</p><div className="o-luoi">{LOAI_VIEC.filter((x) => x.nhom === 'moi').map((x) => <Chon key={x.id} x={x} on={loai === x.id} set={() => chon(x.id)} />)}</div></div><div><p>Sửa file đang có</p><div className="o-luoi">{LOAI_VIEC.filter((x) => x.nhom === 'sua').map((x) => <Chon key={x.id} x={x} on={loai === x.id} set={() => chon(x.id)} />)}</div></div></div>
+      <div className="nhom-viec">{NHOM_VIEC.map(([n, ten]) => <div key={n}><p>{ten}</p><div className="o-luoi">{LOAI_VIEC.filter((x) => x.nhom === n).map((x) => <Chon key={x.id} x={x} on={loai === x.id} set={() => chon(x.id)} />)}</div></div>)}</div>
       {!!v?.san?.length && <p className="thu-truoc"><BT id="u-tai" /><span>Có thể bạn chưa cần thuê. Thử bản miễn phí trước: {v.san.map((h, i) => <span key={h}>{i > 0 && ', '}<Link href={h} prefetch={false}>{san[h]}</Link></span>)}.</span></p>}
     </div></fieldset>
     <div className="xl-hang"><i aria-hidden="true">2</i><div><h3><label htmlFor="ke-viec">Kể việc cần làm</label></h3><Loi k="nd" dau />
@@ -58,9 +58,9 @@ export default function Phieu({ san }: { san: Record<string, string> }) {
       <div className="o-ba"><div><label className="fld"><span>Tên bạn</span><input value={ten} maxLength={80} autoComplete="name" onChange={(e) => { setTen(e.target.value); if (sai.ten) setSai((s) => ({ ...s, ten: undefined })); }} {...bao('ten')} /></label><Loi k="ten" /></div>
         <div><label className="fld"><span>Số Zalo</span><input type="tel" inputMode="tel" autoComplete="tel" value={sdt} maxLength={24} onChange={(e) => { setSdt(e.target.value); if (sai.sdt) setSai((s) => ({ ...s, sdt: undefined })); }} {...bao('sdt')} /></label><Loi k="sdt" /></div>
         <div><label className="fld"><span>Cần trước ngày <span className="soft">(nếu có)</span></span><input type="date" value={ngay} min={today()} onChange={(e) => { setNgay(e.target.value); if (sai.ngay) setSai((s) => ({ ...s, ngay: undefined })); }} {...bao('ngay')} /></label><Loi k="ngay" /></div></div>
-      <Chk label="Tôi có file hoặc ảnh chụp bảng, sẽ gửi qua Zalo" on={file} set={(b) => { tay.current = true; setFile(b); }} />
-      <label className="chk"><input type="checkbox" checked={dongY} onChange={(e) => { setDongY(e.target.checked); setSai((s) => ({ ...s, dongY: undefined })); }} {...bao('dongY')} /><span>Tôi đồng ý để WoldTools lưu tên, số Zalo và nội dung phiếu để liên hệ làm file. Trợ lý AI có thể đọc phần nội dung, không đọc tên và số Zalo ghi ở đây. <Link href="/gioi-thieu#phieu-excel" prefetch={false} target="_blank">Lưu gì, ai đọc, bao lâu</Link></span></label><Loi k="dongY" />
+      <Chk label="Tôi có file hoặc hình ảnh, sẽ gửi qua Zalo" on={file} set={(b) => { tay.current = true; setFile(b); }} />
+      <label className="chk"><input type="checkbox" checked={dongY} onChange={(e) => { setDongY(e.target.checked); setSai((s) => ({ ...s, dongY: undefined })); }} {...bao('dongY')} /><span>Tôi đồng ý để WoldTools lưu tên, số Zalo và nội dung phiếu để liên hệ và làm việc này. Trợ lý AI có thể đọc phần nội dung, không đọc tên và số Zalo ghi ở đây. <Link href="/gioi-thieu#phieu-excel" prefetch={false} target="_blank">Lưu gì, ai đọc, bao lâu</Link></span></label><Loi k="dongY" />
       {err && <Msg kind="err">{err} Bạn vẫn gửi được qua Zalo, nội dung vừa viết sẽ được chép sẵn. <span className="bar" style={{ marginTop: 8 }}><NutZalo chu="Chép phiếu và mở Zalo" chep={tomTat} className="btn alt sm" /></span></Msg>}
-      <div className="bar"><button className="btn" disabled={dang}>{dang ? 'Đang gửi…' : 'Gửi yêu cầu'}</button><span className="small soft">Gửi phiếu và nhận báo giá không mất tiền. Làm file thì có phí.</span></div></div></div>
+      <div className="bar"><button className="btn" disabled={dang}>{dang ? 'Đang gửi…' : 'Gửi yêu cầu'}</button><span className="small soft">Gửi phiếu và nhận báo giá không mất tiền. Làm thì có phí.</span></div></div></div>
   </form>;
 }

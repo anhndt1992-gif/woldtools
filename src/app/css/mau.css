@@ -3,11 +3,11 @@
 .fillf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; } .fillf .full, .rowsf { grid-column: 1 / -1; }
 .rowsf { border: 1px solid var(--line); border-radius: var(--r); padding: 6px 14px 14px; margin: 0; min-width: 0; } .rowsf legend { font-weight: 600; padding: 0 6px; }
 .rowf { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--line2); } .rowf > .num { padding-bottom: 10px; } .rowf > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; } .rowf .icon { margin-bottom: 4px; } .rowf .fld > span:first-child { font-size: .8375rem; font-weight: 400; color: var(--soft); } .rowsf > .btn { margin-top: 12px; }
-.fillv { position: sticky; top: calc(var(--top) + 14px); } .a4box { overflow: auto; max-height: calc(100vh - var(--top) - 130px); background: #dfe5f1; border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
-.a4 { width: 794px; min-height: 1123px; padding: 20mm 15mm 20mm 30mm; background: #fff; box-shadow: 0 1px 6px rgba(18, 35, 95, .22); margin: 0 auto; }
+.fillv { position: sticky; top: calc(var(--top) + 14px); } .a4box { overflow: auto; max-height: calc(100vh - var(--top) - 130px); background: var(--ban); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.a4 { width: 794px; min-height: 1123px; padding: 20mm 15mm 20mm 30mm; background: #fff; color: var(--ink); box-shadow: 0 1px 6px rgba(18, 35, 95, .22); margin: 0 auto; }
 .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r); }
 
 @media (max-width: 1280px) { .fill { grid-template-columns: minmax(0, 1fr); } .fillv { position: static; } .a4box { max-height: none; } }
 @media (max-width: 760px) { .fillf { grid-template-columns: minmax(0, 1fr); } .a4box { padding: 8px; } }
 
-@media (max-width: 760px) { .fillv > .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 36; background: #fff; border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); flex-wrap: nowrap; } .fillv > .bar .btn { flex: 1; padding-inline: 10px; } body:has(.fillv) .foot > div { padding-bottom: 92px; } }
+@media (max-width: 760px) { .fillv > .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 36; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); flex-wrap: nowrap; } .fillv > .bar .btn { flex: 1; padding-inline: 10px; } body:has(.fillv) .foot > div { padding-bottom: 92px; } }

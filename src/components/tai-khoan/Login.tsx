@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/lib/file';
-import { leave } from '@/lib/notebook';
-import { callFn, cloud, rest } from '@/lib/supabase';
+import { leave, start } from '@/lib/notebook';
+import { callFn, cloud, coPhien, rest } from '@/lib/supabase';
 import { Fld, Msg } from '@/tools/ui';
 import { authErr } from './api';
 type Mode = 'vao' | 'moi' | 'quen' | 'dat';
 const NAME: Record<Mode, string> = { vao: 'Đăng nhập', moi: 'Mở tài khoản', quen: 'Quên mật khẩu', dat: 'Đặt mật khẩu mới' };
-const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ đã ghim mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', moi: 'Có tài khoản thì sổ tay và công cụ đã ghim mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
+const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', moi: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
 export default function Login() {
   const [mode, setMode] = useState<Mode>('vao'), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [ten, setTen] = useState(''), [see, setSee] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [sent, setSent] = useState<'' | 'thu' | 'quan-tri'>(''), [ma, setMa] = useState(''), [back, setBack] = useState('/so-tay'), r = useRouter();
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function Login() {
     const doc = () => { const m = /^#dat-lai=([\w-]{20,200})$/.exec(location.hash)?.[1]; if (m) { setMa(m); setMode('dat'); setErr(''); setSent(''); setPw(''); } return !!m; };
     addEventListener('hashchange', doc); const thoi = () => removeEventListener('hashchange', doc); if (doc()) return thoi;
     // Hỏi máy chủ trước: phiên cũ có thể đã bị thu hồi, chuyển trang ngay sẽ lạc mất chỗ định tới
-    if (localStorage.getItem('wt-phien')) cloud().then((s) => s.auth.getUser()).then(({ data }) => { if (data.user) r.replace(ok ? v : '/tai-khoan'); }).catch(() => {});
+    if (coPhien()) cloud().then((s) => s.auth.getUser()).then(({ data }) => { if (data.user) r.replace(ok ? v : '/tai-khoan'); }).catch(() => {});
     return thoi;
   }, [r]);
   const go = async () => {
@@ -25,9 +25,9 @@ export default function Login() {
     try {
       let email = mail.trim().toLowerCase();
       if (mode === 'quen') { if ((await callFn<{ thu: boolean }>('tai-khoan', { viec: 'quen_mat_khau', email })).thu) { setSent('thu'); return; } const x = await rest('gop_y', { loai: 'quen_mat_khau', noi_dung: 'Xin đặt lại mật khẩu', lien_he: email, trang: '/dang-nhap' }); if (!x?.ok) throw new Error(/gui_qua_nhieu/.test(await x!.text()) ? 'Bạn đã gửi nhiều lần. Đợi một giờ rồi gửi lại nhé.' : 'Chưa gửi được. Thử lại sau ít phút.'); setSent('quan-tri'); return; }
-      if (mode === 'dat') { email = (await callFn<{ email: string }>('tai-khoan', { viec: 'dat_mat_khau_moi', ma, mat_khau: pw })).email; history.replaceState(null, '', location.pathname); setMail(email); setMode('vao'); if (localStorage.getItem('wt-phien')) await leave().catch(() => 0); toast('Đã đặt mật khẩu mới'); }
+      if (mode === 'dat') { email = (await callFn<{ email: string }>('tai-khoan', { viec: 'dat_mat_khau_moi', ma, mat_khau: pw })).email; history.replaceState(null, '', location.pathname); setMail(email); setMode('vao'); if (coPhien()) await leave().catch(() => 0); toast('Đã đặt mật khẩu mới'); }
       if (mode === 'moi') await callFn('tai-khoan', { viec: 'dang_ky', email, mat_khau: pw, ten });
-      const { error } = await (await cloud()).auth.signInWithPassword({ email, password: pw }); if (error) throw error; dispatchEvent(new Event('wt-phien')); r.push(back);
+      const { error } = await (await cloud()).auth.signInWithPassword({ email, password: pw }); if (error) throw error; dispatchEvent(new Event('wt-phien')); start(); /* dọn ngay Yêu thích của người dùng trước, nếu có */ r.push(back);
     } catch (e) { setErr(authErr(e)); } finally { setBusy(false); }
   };
   const pick = (m: Mode) => { setMode(m); setErr(''); setSent(''); }, moiMk = mode === 'moi' || mode === 'dat';
