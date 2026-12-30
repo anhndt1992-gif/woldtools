@@ -1,14 +1,16 @@
 import type { NextConfig } from 'next';
 const supa = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const dev = process.env.NODE_ENV !== 'production';
+/** Chỉ mở cửa cho Google khi đã khai mã ứng dụng, dùng ở nút Đưa lên Google Trang tính */
+const gg = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net${dev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net${gg ? ' https://accounts.google.com/gsi/client' : ''}${dev ? " 'unsafe-eval'" : ''}`,
   "script-src-attr 'none'", // chặn mã gắn trong thuộc tính HTML (onerror=, onclick=), nơi nội dung lạ hay lợi dụng
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", "font-src 'self' data: blob:", "media-src 'self' blob:",
-  `connect-src 'self' data: blob: https://cdn.jsdelivr.net ${supa}`,
-  "worker-src 'self' blob:", "frame-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+  `connect-src 'self' data: blob: https://cdn.jsdelivr.net ${supa}${gg ? ' https://www.googleapis.com https://sheets.googleapis.com https://accounts.google.com/gsi/' : ''}`,
+  "worker-src 'self' blob:", `frame-src 'self' blob:${gg ? ' https://accounts.google.com/gsi/' : ''}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
 export default {
   poweredByHeader: false,

@@ -8,11 +8,11 @@ import { Fld, Msg } from '@/tools/ui';
 import { authErr } from './api';
 type Mode = 'vao' | 'moi' | 'quen' | 'dat';
 const NAME: Record<Mode, string> = { vao: 'Đăng nhập', moi: 'Mở tài khoản', quen: 'Quên mật khẩu', dat: 'Đặt mật khẩu mới' };
-const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', moi: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy. Không có tài khoản vẫn dùng đủ mọi công cụ.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
+const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy.', moi: 'Mở tài khoản không mất tiền. Sổ tay và công cụ yêu thích mở được trên mọi máy, dùng thử được công cụ Tiến độ dự án.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
 export default function Login() {
   const [mode, setMode] = useState<Mode>('vao'), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [ten, setTen] = useState(''), [see, setSee] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [sent, setSent] = useState<'' | 'thu' | 'quan-tri'>(''), [ma, setMa] = useState(''), [back, setBack] = useState('/so-tay'), r = useRouter();
   useEffect(() => {
-    const v = new URLSearchParams(location.search).get('ve') ?? '', ok = /^\/[a-z0-9]/.test(v); if (ok) setBack(v);
+    const s = new URLSearchParams(location.search), v = s.get('ve') ?? '', ok = /^\/[a-z0-9]/.test(v); if (ok) setBack(v); if (s.has('moi')) setMode('moi');
     // Mở từ thư đặt lại mật khẩu: mã nằm sau dấu #, không đi lên máy chủ web
     const doc = () => { const m = /^#dat-lai=([\w-]{20,200})$/.exec(location.hash)?.[1]; if (m) { setMa(m); setMode('dat'); setErr(''); setSent(''); setPw(''); } return !!m; };
     addEventListener('hashchange', doc); const thoi = () => removeEventListener('hashchange', doc); if (doc()) return thoi;

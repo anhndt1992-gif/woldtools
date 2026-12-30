@@ -25,9 +25,10 @@ export type Tool = {
   slug: string; name: string; group: GroupId; desc: string; kw: string; how: string[];
   /** 'calc' hoặc [tên module trong impl, tên component] */ run: 'calc' | [string, string];
   /** đuôi file nhận, dùng để gợi ý khi thả file ở trang chủ */ ext?: string[]; hot?: number;
+  /** công cụ chuyên sâu: phải có tài khoản, dùng thử mấy ngày */ thu?: number;
 };
 const IMG = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'bmp', 'gif', 'avif'], XLS = ['xlsx', 'xls', 'csv', 'ods'], PDF = ['pdf'], DOCX = ['docx'];
-const t = (slug: string, name: string, group: GroupId, run: Tool['run'], desc: string, kw: string, how: string, ext?: string[], hot?: number): Tool => ({ slug, name, group, run, desc, kw, how: how ? how.split('|') : [], ext, hot });
+const t = (slug: string, name: string, group: GroupId, run: Tool['run'], desc: string, kw: string, how: string, ext?: string[], hot?: number, thu?: number): Tool => ({ slug, name, group, run, desc, kw, how: how ? how.split('|') : [], ext, hot, thu });
 
 export const TOOLS: Tool[] = [
   // PDF
@@ -79,6 +80,7 @@ export const TOOLS: Tool[] = [
   t('lam-sach-danh-sach', 'Làm sạch danh sách', 'excel', ['excel', 'CleanList'], 'Viết hoa tên, thêm lại số 0 đầu số điện thoại, bỏ dấu cách và dòng thừa.', 'chuẩn hóa tên số điện thoại trim proper clean', 'Chọn file Excel.|Chọn việc cần làm cho từng cột, máy đã đoán sẵn.|Tải bảng sạch.', XLS),
   t('tach-ho-ten', 'Tách họ tên, tạo email', 'excel', ['excel', 'SplitName'], 'Tách Họ, Tên đệm, Tên thành ba cột, sắp xếp theo tên và tạo email công ty.', 'họ đệm tên tách cột sort tên email', 'Dán danh sách họ tên.|Chọn kiểu email nếu cần.|Chép kết quả dán thẳng vào Excel.', []),
   t('bieu-do', 'Vẽ biểu đồ nhanh', 'excel', ['excel', 'Chart'], 'Dán số liệu, ra ngay biểu đồ cột, đường hoặc tròn để chèn vào báo cáo.', 'chart graph cột tròn đường báo cáo', 'Dán hai cột từ Excel: tên và số.|Chọn kiểu biểu đồ.|Tải ảnh PNG.', []),
+  t('tien-do-du-an', 'Tiến độ dự án (sơ đồ Gantt)', 'excel', ['gantt', 'Gantt'], 'Lập kế hoạch theo mẫu của từng ngành, kéo thanh để đổi ngày, biết việc nào trễ. Tải ra Excel có công thức, đưa lên Google Trang tính cho cả công ty xem.', 'gantt chart sơ đồ gant kế hoạch tiến độ dự án project timeline đường găng cpm công trình thi công sản xuất google sheet', 'Chọn mẫu theo ngành của công ty, hoặc dán bảng kế hoạch đang có từ Excel.|Kéo thanh để dời ngày, ghi người làm và phần trăm đã xong. Việc sau tự dời theo việc trước.|Đưa lên Google Trang tính cho mọi người cùng xem, hoặc tải Excel, in khổ A3, A4.', undefined, undefined, 3),
   // Lương thuế
   t('luong-gross-net', 'Lương Gross sang Net', 'luong-thue', 'calc', 'Lương thực nhận, thuế, bảo hiểm, chi phí công ty. Có số 2025, 2026, 2027.', 'tính lương gross net thực nhận thuế tncn bảo hiểm 2027 offer', '', undefined, 5),
   t('quyet-toan-thue-tncn', 'Quyết toán thuế TNCN năm', 'luong-thue', 'calc', 'Cuối năm được hoàn hay phải nộp thêm bao nhiêu.', 'hoàn thuế quyết toán cá nhân 5 bậc 7 bậc 2025', ''),

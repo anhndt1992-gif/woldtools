@@ -1,6 +1,6 @@
 # WoldTools
 
-Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 117 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không giới hạn lượt, không cần mở tài khoản. Cài được vào điện thoại và máy tính.
+Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 118 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không giới hạn lượt, không cần mở tài khoản; riêng công cụ Tiến độ dự án (sơ đồ Gantt) cần đăng ký và cho dùng thử 3 ngày. Cài được vào điện thoại và máy tính.
 
 Web: https://woldtools.vercel.app
 
@@ -50,6 +50,8 @@ node tests/trinh-duyet/quet-man-hinh.mjs    # mọi trang ở 6 khổ màn hình
 | `src/components/so-tay/` | Sổ tay: việc cần làm, ghi chú, danh bạ, thu chi |
 | `src/components/quan-tri/` | Trang quản trị: số liệu, phiếu dịch vụ, góp ý, tài khoản, thông báo |
 | `src/lib/dich-vu.ts`, `src/components/dich-vu/` | Dịch vụ làm file, làm web: loại việc, phiếu yêu cầu, xem tiến độ |
+| `src/lib/gantt*.ts`, `src/components/gantt/` | Tiến độ dự án: tính ngày, mẫu ngành, vẽ sơ đồ, file Excel |
+| `src/lib/quyen.ts`, `src/components/KhoaThu.tsx` | Khoá và hạn dùng thử của công cụ cần tài khoản |
 | `src/lib/so-lieu.ts` | Đếm ẩn danh theo ngày |
 | `public/sw.js` | Giúp cài web vào máy và mở được khi mất mạng |
 | `supabase/` | Bảng, quyền truy cập và hàm máy chủ `tai-khoan` |
@@ -69,6 +71,8 @@ Thư quên mật khẩu do hàm `tai-khoan` gửi qua Gmail của quản trị v
 ## Đưa lên mạng
 
 Web chạy trên Vercel, khai báo các biến trong `.env.example`. Mỗi ngày Vercel gọi `/api/nhip` một lần để dọn dữ liệu cũ và giữ cơ sở dữ liệu gói miễn phí không bị tạm dừng.
+
+Muốn nút Đưa lên Google của công cụ Tiến độ dự án chạy thẳng thì vào Google Cloud tạo OAuth Client ID loại Web, bật Google Drive API và Google Sheets API (để đặt giờ Việt Nam cho file), thêm địa chỉ web vào mục Authorized JavaScript origins, rồi khai `NEXT_PUBLIC_GOOGLE_CLIENT_ID` trên Vercel và dựng lại.
 
 ## Phần của người khác
 

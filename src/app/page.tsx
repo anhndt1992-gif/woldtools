@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { HomeDrop, Mine } from '@/components/bits';
 import { BT, O } from '@/components/BT';
 import { NutCaiApp } from '@/components/CaiApp';
+import NoiBat from '@/components/NoiBat';
 import Notice from '@/components/Notice';
 import { NhoLam } from '@/components/dich-vu/NhoLam';
 import { MauCards, ToolCards } from '@/components/The';
@@ -21,6 +22,7 @@ export default function Home() {
       {!!next.length && <aside className="memo" id="lich"><h2><BT id="u-lich" />Lịch cần nhớ</h2><ul>{next.map((d) => <li key={d.date + d.title}><time dateTime={d.date}>{d.date.slice(8)}/{d.date.slice(5, 7)}<small>{d.date.slice(0, 4)}</small></time><div>{d.tool ? <Link href={`/cong-cu/${d.tool}`} prefetch={false}>{d.title}</Link> : d.title}<div className="soft">{d.who}. <span style={{ display: 'inline-block' }}>{d.src}</span></div></div></li>)}</ul><p className="soft">Số liệu kiểm ngày {vn(LAW_CHECKED)}</p></aside>}</div>
     <Mine />
     <section className="sec hay"><div className="head"><h2>Hay dùng</h2><Link href="/cong-cu" prefetch={false}>Xem cả {TOOLS.length} công cụ</Link></div><ToolCards list={HOT.slice(0, 12).map((t) => t.slug)} /></section>
+    <NoiBat />
     <NhoLam />
     <section className="app"><O id="u-may" /><div><h2>Tải WoldTools về máy</h2><p>Mở như một ứng dụng trên điện thoại và máy tính, khỏi gõ lại địa chỉ. Mất mạng vẫn mở được công cụ đã dùng qua.</p></div><NutCaiApp className="btn" chu="Tải app về máy" /></section>
     <section className="sec sau" id="tat-ca"><div className="head"><h2>Tìm theo nhóm</h2></div><ul className="bo">{GROUPS.map((g) => { const l = byGroup(g.id), to = g.id === 'pdf'; return <li key={g.id} id={g.id} className={to ? 'to' : undefined}><Link href={`/nhom/${g.id}`} prefetch={false} className="ten"><BT id={`g-${g.id}`} /><span>{g.name}<small>{l.length} công cụ</small></span></Link><div className="ruot"><ul>{[...l].sort((a, b) => (a.hot ?? 99) - (b.hot ?? 99)).slice(0, to ? 15 : 5).map((t) => <li key={t.slug}><Link href={`/cong-cu/${t.slug}`} prefetch={false}><BT id={t.slug} />{t.name}</Link></li>)}</ul><Link href={`/nhom/${g.id}`} prefetch={false} className="het">Xem cả {l.length} công cụ<BT id="u-tiep" /></Link></div></li>; })}</ul></section>

@@ -121,7 +121,7 @@ describe('tìm công cụ', () => {
   it('chữ vô nghĩa thì không ra gì', () => expect(search('qwertyzz')).toEqual([]));
 });
 describe('danh mục công cụ', () => {
-  it('đủ 117, không trùng, nhóm và nghề đều trỏ đúng', () => { expect(TOOLS).toHaveLength(117); expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(117); for (const t of TOOLS) { expect(GROUPS.some((g) => g.id === t.group)).toBe(true); if (t.ext) expect(t.how.length, t.slug).toBeGreaterThan(0); } for (const r of ROLES) for (const [, l] of r.tasks) for (const s of l) expect(TOOL_MAP[s], s).toBeTruthy(); });
+  it('đủ 118, không trùng, nhóm và nghề đều trỏ đúng', () => { expect(TOOLS).toHaveLength(118); expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(118); for (const t of TOOLS) { expect(GROUPS.some((g) => g.id === t.group)).toBe(true); if (t.ext) expect(t.how.length, t.slug).toBeGreaterThan(0); } for (const r of ROLES) for (const [, l] of r.tasks) for (const s of l) expect(TOOL_MAP[s], s).toBeTruthy(); });
   it('thả file nào cũng có gợi ý', () => { for (const e of ['pdf', 'docx', 'xlsx', 'jpg', 'csv', 'xml', 'zip', 'heic']) expect(toolsForExt(e).length, e).toBeGreaterThan(0); });
 });
 

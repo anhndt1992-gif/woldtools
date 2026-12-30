@@ -50,7 +50,7 @@ export const HOI_DAP: [string, string][] = [
   ['File có lương, công nợ thật thì gửi thế nào cho an toàn?', 'Trước khi gửi, bạn đổi tên người và đổi số đi, miễn giữ đúng các cột và để lại vài dòng ví dụ. File gửi qua Zalo, trang này không nhận và không giữ file. Lúc làm, Tuấn Anh có dùng trợ lý AI để đọc và kiểm file, nên càng cần đổi tên và số trước khi gửi.'],
   ['File chạy được trên máy nào?', 'Bạn ghi vào phiếu máy đang dùng Excel năm nào, hay dùng WPS, Google Trang tính, điện thoại. Mỗi loại có vài hàm khác nhau, biết trước thì chọn cách làm chạy được trên máy bạn.'],
   ['Nhận file rồi muốn sửa thêm thì sao?', 'Trước khi chốt bạn được dùng thử và góp ý. Sau khi chốt, phần nào muốn thêm thì được báo giá trước rồi mới làm.'],
-  ['Công cụ và mẫu trên WoldTools có bị tính tiền không?', 'Không. Mọi công cụ và mẫu vẫn miễn phí, không giới hạn lượt dùng. Chỉ file, trang web làm riêng theo yêu cầu mới có phí.'],
+  ['Công cụ và mẫu trên WoldTools có bị tính tiền không?', 'Không. Công cụ và mẫu vẫn miễn phí, không giới hạn lượt dùng. Riêng công cụ Tiến độ dự án cần mở tài khoản và dùng thử 3 ngày. File, trang web làm riêng theo yêu cầu thì có phí.'],
 ];
 
 /** Số điện thoại viết liền: "+84 903.836.902" thành "0903836902". Không ra số hợp lệ thì trả về chuỗi rỗng */

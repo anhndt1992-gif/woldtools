@@ -4,7 +4,7 @@ import { parseNum } from './number';
 import { key } from './text';
 export type Cell = string | number | boolean | Date | null | undefined;
 /** nos: số dòng thật trong file; w: chữ Excel đang hiện ở ô số có định dạng riêng, chỉ có khi trộn thư cần */
-export type Sheet = { name: string; rows: Cell[][]; nos?: number[]; w?: (string | undefined)[][] };
+export type Sheet = { name: string; rows: Cell[][]; nos?: number[]; w?: (string | undefined)[][]; /** ô nào là công thức, chỉ có khi hỏi */ f?: boolean[][] };
 export const xlsx = () => import('xlsx');
 const isBlank = (r: Cell[]) => r.every((c) => c === null || c === undefined || String(c).trim() === '');
 /** Đọc CSV mọi bảng mã hay gặp ở Việt Nam */
@@ -41,8 +41,8 @@ const serial = (v: number) => { const s = Math.round(v * 86400), d = Math.floor(
 export const realXls = (b: Uint8Array) => (b[0] === 0x50 && b[1] === 0x4b) || (b[0] === 0xd0 && b[1] === 0xcf) || (b[0] === 9 && b[1] < 9);
 const grid = (name: string, all: string[][], keep: boolean, fmt: boolean): Sheet => { const on = all.map((_, i) => i).filter((i) => !isBlank(all[i])), g = on.map((i) => all[i]), rows = keep ? g : typedRows(g); return { name, rows, nos: on.map((i) => i + 1), w: fmt ? rows.map((r, i) => r.map((c, j) => (typeof c === 'number' && /\d[.,]\d/.test(g[i][j]) ? c.toLocaleString('vi-VN', { maximumFractionDigits: 10 }) : undefined))) : undefined }; };
 const DONG = /\s*(đ|₫|vnd|vnđ|\$)$|^\$\s*/i;
-/** keep: giữ nguyên chữ như trong file, dùng khi in ra giấy; fmt: kèm chữ Excel đang hiện ở các ô số */
-export async function readBook(f: File, keep = false, fmt = false): Promise<Sheet[]> {
+/** keep: giữ nguyên chữ như trong file, dùng khi in ra giấy; fmt: kèm chữ Excel đang hiện ở các ô số; ct: kèm ô nào là công thức */
+export async function readBook(f: File, keep = false, fmt = false, ct = false): Promise<Sheet[]> {
   const b = new Uint8Array(await f.arrayBuffer()), e = extOf(f.name); if (['csv', 'txt', 'tsv'].includes(e)) return [grid(f.name.replace(/\.[^.]+$/, ''), parseCSV(decode(b)), keep, fmt)];
   // Nhiều phần mềm, trang ngân hàng xuất "file Excel" mà bên trong là bảng web hoặc CSV
   const real = realXls(b), raw = real ? '' : decode(b), web = /^\ufeff?\s*<(?!\?xml)/.test(raw) && /<table/i.test(raw);
@@ -51,12 +51,12 @@ export async function readBook(f: File, keep = false, fmt = false): Promise<Shee
   const isT = new Map<string, boolean>(), time = (z: string) => { let t = isT.get(z); if (t === undefined) isT.set(z, (t = X.SSF.is_date(z))); return t; }, d04 = wb.Workbook?.WBProps?.date1904 ? 1462 : 0;
   const get = (c?: import('xlsx').CellObject): Cell => { const v = c?.t === 'e' ? null : c?.v; if (v === undefined || v === null) return ''; if (typeof v === 'string') return web ? v.normalize('NFC').trim() : v.normalize('NFC'); if (v instanceof Date) return serial(+v / 864e5 + 25569); const z = String(c!.z ?? ''); if (typeof v !== 'number' || v < 0 || !z || !time(z)) return v; if (!/\[h/i.test(z) || v < 1) return serial(v + (v < 1 ? 0 : d04)); const s = Math.round(v * 86400); return `${Math.floor(s / 3600)}:${p2(Math.floor(s / 60) % 60)}${s % 60 ? `:${p2(s % 60)}` : ''}`; };
   const out = wb.SheetNames.map((name): Sheet => {
-    const ws = wb.Sheets[name], d = ws['!data'] ?? [], nos: number[] = [], w: (string | undefined)[][] = []; let rows: Cell[][] = []; if (!ws['!ref']) return { name, rows }; const { s, e: z } = X.utils.decode_range(ws['!ref']);
-    for (let r = s.r; r <= z.r && r < d.length; r++) { const q = d[r]?.slice(s.c, z.c + 1) ?? []; if (!q.some((c) => c && c.v !== undefined && c.v !== null)) continue; const o = Array.from(q, (c) => get(c)); nos.push(r + 1); rows.push(o); if (fmt) w.push(o.map((c, j) => { const t = q[j]?.z, x = typeof c === 'number' && t && t !== 'General' ? String(q[j].w ?? '').replace(/[.,]/g, (y) => (y === ',' ? '.' : ',')).trim().replace(DONG, '') : ''; return /\d/.test(x) ? x : undefined; })); }
+    const ws = wb.Sheets[name], d = ws['!data'] ?? [], nos: number[] = [], w: (string | undefined)[][] = [], fs: boolean[][] = []; let rows: Cell[][] = []; if (!ws['!ref']) return { name, rows }; const { s, e: z } = X.utils.decode_range(ws['!ref']);
+    for (let r = s.r; r <= z.r && r < d.length; r++) { const q = d[r]?.slice(s.c, z.c + 1) ?? []; if (!q.some((c) => c && c.v !== undefined && c.v !== null)) continue; const o = Array.from(q, (c) => get(c)); nos.push(r + 1); rows.push(o); if (ct) fs.push(Array.from(q, (c) => !!c?.f)); if (fmt) w.push(o.map((c, j) => { const t = q[j]?.z, x = typeof c === 'number' && t && t !== 'General' ? String(q[j].w ?? '').replace(/[.,]/g, (y) => (y === ',' ? '.' : ',')).trim().replace(DONG, '') : ''; return /\d/.test(x) ? x : undefined; })); }
     const n = rows.reduce((m, r) => Math.max(m, r.length), 0); for (const r of rows) while (r.length < n) r.push(''); if (web && !keep) rows = typedRows(rows.map((r) => r.map(text)));
     // Ô gộp dọc: dòng nào cũng mang giá trị ô đầu. Số tiền gộp thì để trống, chép xuống là cộng thành mấy lần
     const at = new Map(nos.map((x, i) => [x - 1, i])), blank = rows.map(isBlank); if (!keep) for (const so of [false, true]) { const h = so && rows.length ? rows[headerAt(rows)] : []; for (const m of ws['!merges'] ?? []) { const i = at.get(m.s.r), j = m.s.c - s.c, v = i === undefined ? '' : rows[i][j]; if (i === undefined || v === '' || v === undefined || (typeof v === 'number') !== so || (so && kindOf(text(h[j])) !== 'id')) continue; for (let r = m.s.r + 1; r <= Math.min(m.e.r, z.r); r++) { const k = at.get(r); if (k !== undefined && !blank[k]) { rows[k][j] = v; if (fmt) w[k][j] = w[i][j]; } } } }
-    return { name, rows, nos, w: fmt ? w : undefined };
+    return { name, rows, nos, w: fmt ? w : undefined, ...(ct && { f: fs }) };
   }).filter((s) => s.rows.length); if (!out.length) throw new Error(`File ${f.name} không có dữ liệu.`); return out;
 }
 /** Các đoạn trong dòng là dãy 1, 2, 3… (qua tháng thì 31 rồi 1), dãy năm hoặc dãy ngày: [ô đầu, số ô, loại] */

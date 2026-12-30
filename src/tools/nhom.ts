@@ -11,6 +11,7 @@ const CUM: Record<string, [string, string[]][]> = {
     ['Tìm, so sánh', ['tim-trong-pdf', 'so-sanh-pdf']],
   ],
   excel: [
+    ['Kế hoạch, tiến độ', ['tien-do-du-an']],
     ['Gộp, tách, mở file', ['gop-excel', 'tach-excel', 'xem-excel', 'doi-excel-csv']],
     ['Đối chiếu, tổng hợp', ['so-sanh-danh-sach', 'do-tim-excel', 'tong-hop-excel', 'loc-trung-excel']],
     ['Dọn danh sách, vẽ biểu đồ', ['lam-sach-danh-sach', 'tach-ho-ten', 'bieu-do']],
@@ -85,6 +86,7 @@ const KEM: Record<string, string> = {
   'tach-ho-ten': 'lam-sach-danh-sach doi-kieu-chu tron-thu loc-trung-excel gop-excel do-tim-excel',
   'lam-sach-danh-sach': 'tach-ho-ten loc-trung-excel do-tim-excel tron-thu gop-excel loc-lien-he',
   'loc-lien-he': 'lam-sach-danh-sach loc-dong don-van-ban loc-trung-excel ocr-anh tim-thay-the',
+  'tien-do-du-an': 'ngay-lam-viec cong-tru-ngay bieu-do tong-hop-excel lich-thang gop-excel',
   'bieu-do': 'tong-hop-excel xem-excel tinh-phan-tram gop-excel doi-excel-csv pdf-sang-excel',
   'in-tem-nhan': 'tao-ma-qr gia-ban-loi-nhuan vietqr bao-gia tinh-chiet-khau doc-ma-qr',
   'boc-tham': 'hen-gio tao-mat-khau loc-dong chia-tien-nhom tach-ho-ten quay-man-hinh',
