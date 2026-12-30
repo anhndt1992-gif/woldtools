@@ -5,14 +5,13 @@ import { boMayNay } from '@/lib/so-lieu';
 import { cloud } from '@/lib/supabase';
 import { Msg } from '@/tools/ui';
 import CongCu from '../quan-tri/CongCu';
-import DungThu from '../quan-tri/DungThu';
 import NguoiDung from '../quan-tri/NguoiDung';
 import PhieuExcel from '../quan-tri/PhieuExcel';
 import { KY, type SoLieu } from '../quan-tri/phan-tich';
 import { GopY, Nguoi, ThongBao } from '../quan-tri/QuanLy';
 import TongQuan from '../quan-tri/TongQuan';
 import { authErr, useMe } from './api';
-const TABS = [['tong-quan', 'Tổng quan'], ['excel', 'Phiếu dịch vụ'], ['cong-cu', 'Công cụ'], ['nguoi-dung', 'Người dùng web'], ['gop-y', 'Góp ý'], ['tai-khoan', 'Tài khoản'], ['dung-thu', 'Dùng thử'], ['thong-bao', 'Thông báo']] as const, SO = ['tong-quan', 'cong-cu', 'nguoi-dung'];
+const TABS = [['tong-quan', 'Tổng quan'], ['excel', 'Phiếu dịch vụ'], ['cong-cu', 'Công cụ'], ['nguoi-dung', 'Người dùng web'], ['gop-y', 'Góp ý'], ['tai-khoan', 'Tài khoản'], ['thong-bao', 'Thông báo']] as const, SO = ['tong-quan', 'cong-cu', 'nguoi-dung'];
 export default function Admin() {
   const [me] = useMe(), [tab, setTab] = useState('tong-quan'), [ky, setKy] = useState(30), [d, setD] = useState<SoLieu | null>(null), [luc, setLuc] = useState(''), [cho, setCho] = useState(false), [err, setErr] = useState(''), [loi, setLoi] = useState(''), [moi, setMoi] = useState(0), lan = useRef(0), dau = useRef<HTMLDivElement>(null);
   // Đổi kỳ liên tiếp thì chỉ nhận câu trả lời của lần bấm cuối
@@ -25,5 +24,5 @@ export default function Admin() {
     {SO.includes(tab) ? <><div className="ky"><div className="seg" role="group" aria-label="Chọn kỳ xem">{KY.map(([k, n]) => <button key={k} type="button" aria-pressed={ky === k} onClick={() => setKy(k)}>{n}</button>)}</div><span className="small soft" role="status">{cho ? 'Đang lấy số…' : luc && `Cập nhật lúc ${luc}`}</span><button type="button" className="btn alt sm" disabled={cho} onClick={load}>Lấy số mới</button></div>
       {loi && <Msg kind="err">{loi} <button type="button" className="btn alt sm" onClick={load}>Thử lại</button></Msg>}
       {d ? <div className={cho ? 'cho' : ''} aria-busy={cho}>{tab === 'tong-quan' ? <TongQuan d={d} sang={sang} phieu={moi} /> : tab === 'cong-cu' ? <CongCu d={d} /> : <NguoiDung d={d} />}</div> : !loi && <p className="soft">Đang mở…</p>}</>
-      : tab === 'excel' ? <PhieuExcel fail={setErr} again={demMoi} d={d} /> : tab === 'gop-y' ? <GopY fail={setErr} again={load} /> : tab === 'tai-khoan' ? <Nguoi fail={setErr} /> : tab === 'dung-thu' ? <DungThu fail={setErr} /> : <ThongBao fail={setErr} />}</div></div>;
+      : tab === 'excel' ? <PhieuExcel fail={setErr} again={demMoi} d={d} /> : tab === 'gop-y' ? <GopY fail={setErr} again={load} /> : tab === 'tai-khoan' ? <Nguoi fail={setErr} /> : <ThongBao fail={setErr} />}</div></div>;
 }

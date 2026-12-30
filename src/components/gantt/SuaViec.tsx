@@ -21,9 +21,9 @@ export function xoaViec(d: DuAn, k: KQ, i: number): DuAn {
   const e = cuoi(d.viec, i), bo = new Set(d.viec.slice(i, e).map((v) => v.id));
   return { ...d, viec: d.viec.flatMap((v, j) => { if (bo.has(v.id)) return []; const sau = v.sau.filter((s) => !bo.has(s)); return sau.length === v.sau.length ? [v] : [sau.length ? { ...v, sau } : { ...v, sau, cho: 0, bd: chu(k.dong[j].bd) }]; }) };
 }
-type P = { d: DuAn; k: KQ; r: Dong; sua: boolean; luu: (d: DuAn) => void; chonViec: (id: string) => void; dong: () => void };
+type P = { d: DuAn; k: KQ; r: Dong; luu: (d: DuAn) => void; chonViec: (id: string) => void; dong: () => void };
 /** Khung sửa của việc đang chọn, nằm ngay dưới sơ đồ */
-export default function SuaViec({ d, k, r, sua, luu, chonViec, dong }: P) {
+export default function SuaViec({ d, k, r, luu, chonViec, dong }: P) {
   const v = r.v, [loi, setLoi] = useState(''), dat = (x: Partial<Viec>) => luu(doiViec(d, v.id, x)), nguoi = [...new Set(d.viec.map((x) => x.nguoi.trim()).filter(Boolean))], ma = new Map(k.dong.map((x) => [x.v.id, x]));
   const doiSau = (sau: string[]) => { setLoi(''); const m = noi(d, v.id, sau, sau.length ? v.cho : 0); if (typeof m === 'string') { setLoi(m); return; } luu(sau.length ? m : doiViec(m, v.id, { bd: chu(r.bd) })); };
   // Không cho chọn chính nó, việc đã chọn, và giai đoạn đang chứa nó
@@ -31,7 +31,7 @@ export default function SuaViec({ d, k, r, sua, luu, chonViec, dong }: P) {
   const chonDuoc = k.dong.filter((x) => x.v.id !== v.id && !v.sau.includes(x.v.id) && !cha.has(x.v.id)), nut = (ten: string, bt: string, m: Viec[]) => <button type="button" className="icon" aria-label={ten} title={ten} disabled={m === d.viec} onClick={() => { const x = doiBac(d, k, m); if (typeof x === 'string') toast(x); else luu(x); }}><BT id={bt} /></button>;
   return <section className="gt-sua" aria-label={`Sửa ${v.ten}`}>
     <div className="gt-dh"><p><b className="num">{r.ma}</b> {r.nhom ? 'Giai đoạn' : v.ngay ? 'Việc' : 'Mốc'}, {ngayVN(r.bd)}{r.kt !== r.bd && ` tới ${ngayVN(r.kt)}`} <TinhTrang tt={r.tt} />{!!r.lech && <span className="small soft"> {r.lech > 0 ? 'Muộn' : 'Sớm'} hơn kế hoạch gốc {Math.abs(r.lech)} ngày làm việc.</span>}{!r.nhom && r.xong < 100 && <span className="small soft"> {r.tt === 'tre' ? `Đã quá hạn ${k.nay - r.kt} ngày, dự kiến xong ${ngayVN(r.db)}.` : r.db > r.kt ? `Dự kiến xong ${ngayVN(r.db)}, muộn hơn lịch.` : r.gang ? 'Trễ việc này là cả dự án trễ theo.' : `Trễ thêm ${r.du} ngày vẫn kịp.`}</span>}</p><button type="button" className="icon" aria-label="Đóng khung sửa" onClick={dong}><Icon d={I.x} /></button></div>
-    <fieldset disabled={!sua}><div className="o-sua">
+    <fieldset><div className="o-sua">
       <label className="fld f-ten"><span>{r.nhom ? 'Tên giai đoạn' : 'Tên việc'}</span><ONhap v={v.ten} maxLength={200} data-ten="" luu={(s) => { if (!s.trim()) return false; dat({ ten: s.trim() }); }} /></label>
       <label className="fld"><span>{d.cot}</span><ONhap v={v.nguoi} maxLength={80} list="gt-nguoi" luu={(s) => dat({ nguoi: s.trim() })} /><datalist id="gt-nguoi">{nguoi.map((n) => <option key={n} value={n} />)}</datalist></label>
       {!r.nhom && <>
@@ -44,6 +44,6 @@ export default function SuaViec({ d, k, r, sua, luu, chonViec, dong }: P) {
           <select className="inp" aria-labelledby="gt-ls" value="" onChange={(e) => e.target.value && doiSau([...v.sau, e.target.value])}><option value="">{v.sau.length ? 'Thêm việc nữa' : 'Không chờ việc nào'}</option>{chonDuoc.map((x) => <option key={x.v.id} value={x.v.id}>{`${x.ma} ${x.v.ten}`.slice(0, 70)}</option>)}</select></span>{loi && <span className="hint f-loi" role="alert">{loi}</span>}</div>
       </>}
       <label className="fld f-ghi"><span>Ghi chú</span><ONhap v={v.ghi} maxLength={500} luu={(s) => dat({ ghi: s.trim() })} /></label></div>
-      {sua && <div className="bar"><button type="button" className="btn alt sm" onClick={() => { const x = themViec(d, k, r.i, 'Việc mới'); if (x) { luu(x.d); chonViec(x.id); } }}><BT id="u-them" />Thêm việc dưới dòng này</button>{nut('Đưa lên trên', 'u-mui-len', chuyen(d.viec, r.i, true))}{nut('Đưa xuống dưới', 'u-mui-xuong', chuyen(d.viec, r.i, false))}{nut('Thụt vào, thành việc con', 'u-thut', thut(d.viec, r.i, 1))}{nut('Đưa ra một cấp', 'u-dua-ra', thut(d.viec, r.i, -1))}
-        <button type="button" className="btn red sm" onClick={() => { const m = xoaViec(d, k, r.i), bo = d.viec.length - m.viec.length; luu(m); dong(); toast(bo > 1 ? `Đã xoá giai đoạn và ${bo - 1} việc bên trong` : 'Đã xoá việc', ['Lấy lại', () => dispatchEvent(new Event('gt-hoan-tac'))]); }}><BT id="u-thung-rac" />Xoá</button>{r.nhom && <span className="small soft">Đã xong {pt(r.xong)}, tính từ các việc bên trong.</span>}</div>}</fieldset></section>;
+      <div className="bar"><button type="button" className="btn alt sm" onClick={() => { const x = themViec(d, k, r.i, 'Việc mới'); if (x) { luu(x.d); chonViec(x.id); } }}><BT id="u-them" />Thêm việc dưới dòng này</button>{nut('Đưa lên trên', 'u-mui-len', chuyen(d.viec, r.i, true))}{nut('Đưa xuống dưới', 'u-mui-xuong', chuyen(d.viec, r.i, false))}{nut('Thụt vào, thành việc con', 'u-thut', thut(d.viec, r.i, 1))}{nut('Đưa ra một cấp', 'u-dua-ra', thut(d.viec, r.i, -1))}
+        <button type="button" className="btn red sm" onClick={() => { const m = xoaViec(d, k, r.i), bo = d.viec.length - m.viec.length; luu(m); dong(); toast(bo > 1 ? `Đã xoá giai đoạn và ${bo - 1} việc bên trong` : 'Đã xoá việc', ['Lấy lại', () => dispatchEvent(new Event('gt-hoan-tac'))]); }}><BT id="u-thung-rac" />Xoá</button>{r.nhom && <span className="small soft">Đã xong {pt(r.xong)}, tính từ các việc bên trong.</span>}</div></fieldset></section>;
 }

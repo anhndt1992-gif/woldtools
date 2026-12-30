@@ -1,6 +1,6 @@
 # WoldTools
 
-Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 118 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không giới hạn lượt, không cần mở tài khoản; riêng công cụ Tiến độ dự án (sơ đồ Gantt) cần đăng ký và cho dùng thử 3 ngày. Cài được vào điện thoại và máy tính.
+Web công cụ văn phòng tiếng Việt: PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, VietQR. 118 công cụ và 41 mẫu Word, Excel. Dùng miễn phí, không giới hạn lượt, không cần mở tài khoản; riêng công cụ Tiến độ dự án (sơ đồ Gantt) cần đăng ký. Cài được vào điện thoại và máy tính.
 
 Web: https://woldtools.vercel.app
 
@@ -51,7 +51,7 @@ node tests/trinh-duyet/quet-man-hinh.mjs    # mọi trang ở 6 khổ màn hình
 | `src/components/quan-tri/` | Trang quản trị: số liệu, phiếu dịch vụ, góp ý, tài khoản, thông báo |
 | `src/lib/dich-vu.ts`, `src/components/dich-vu/` | Dịch vụ làm file, làm web: loại việc, phiếu yêu cầu, xem tiến độ |
 | `src/lib/gantt*.ts`, `src/components/gantt/` | Tiến độ dự án: tính ngày, mẫu ngành, vẽ sơ đồ, file Excel |
-| `src/lib/quyen.ts`, `src/components/KhoaThu.tsx` | Khoá và hạn dùng thử của công cụ cần tài khoản |
+| `src/components/CanTaiKhoan.tsx` | Lời mời đăng ký ở công cụ cần tài khoản |
 | `src/lib/so-lieu.ts` | Đếm ẩn danh theo ngày |
 | `public/sw.js` | Giúp cài web vào máy và mở được khi mất mạng |
 | `supabase/` | Bảng, quyền truy cập và hàm máy chủ `tai-khoan` |

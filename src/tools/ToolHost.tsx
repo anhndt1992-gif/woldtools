@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Component, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import KhoaThu from '@/components/KhoaThu';
+import CanTaiKhoan from '@/components/CanTaiKhoan';
 import { TOOL_MAP } from './registry';
 import { Msg } from './ui';
 import { dangMo, ghi, moCongCu } from '@/lib/so-lieu';
@@ -29,6 +29,6 @@ export default function ToolHost({ slug }: { slug: string }) {
   useEffect(() => { moCongCu(slug); const o = new MutationObserver((l) => { if (l.some((r) => [...r.addedNodes].some(laXong))) ghi('xong', slug); }); o.observe(document.body, { childList: true }); return () => o.disconnect(); }, [slug]);
   if (tool.run === 'calc') return <Guard><CalcTool slug={slug} /></Guard>;
   if (bad) return <Msg kind="err">Chưa tải được công cụ. Kiểm tra mạng rồi <button type="button" className="btn alt sm" onClick={() => location.reload()}>thử lại</button></Msg>;
-  if (tool.thu) return <Guard><KhoaThu slug={slug} ngay={tool.thu} ten={tool.name} loi={LOI_KHOA} xem={<XemTruoc />}>{C ? <C /> : <p className="dang-mo">Đang mở công cụ…</p>}</KhoaThu></Guard>;
+  if (tool.dangKy) return <Guard><CanTaiKhoan slug={slug} loi={LOI_KHOA} xem={<XemTruoc />}>{C ? <C /> : <p className="dang-mo">Đang mở công cụ…</p>}</CanTaiKhoan></Guard>;
   return C ? <Guard><C /></Guard> : <p className="dang-mo">Đang mở công cụ…</p>;
 }

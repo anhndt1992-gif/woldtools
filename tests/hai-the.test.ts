@@ -50,7 +50,7 @@ describe('hai máy cùng sửa một dự án', () => {
     const a = await new The().mo(), id = a.m.put('du_an', G); await yen(a); may.chen = () => { a.m.put('du_an', sua(sua(G, 'a', { ngay: 7 }), 'a', { ngay: 8 }), id); };
     a.m.put('du_an', sua(G, 'a', { ngay: 7 }), id); await nghi(1300); dt(id, (x) => sua(x, 'c', { nguoi: 'Bình' })); await nghi(1500); await yen(a); await yen(a); expect(xem(tk(id))).toBe('a8/0/ b3/0/ c3/0/Bình');
   }, 20000);
-  it('hết hạn dùng thử nên máy chủ không nhận: thử lại vài lần rồi thôi, không gửi mãi', async () => {
+  it('máy chủ không nhận dự án: thử lại vài lần rồi thôi, không gửi mãi', async () => {
     const a = await new The().mo(), id = a.m.put('du_an', G); await yen(a); may.khoa = 'du_an'; may.gui = 0; a.m.put('du_an', sua(G, 'a', { ngay: 7 }), id); await nghi(2500); const n = may.gui; expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(3); await nghi(1500); expect(may.gui).toBe(n); expect(xem(tk(id))).toBe('a3/0/ b3/0/ c3/0/'); expect(a.m.dirty()).toBe(1); expect(xem(may1(id))).toBe('a7/0/ b3/0/ c3/0/');
     may.khoa = ''; await yen(a); expect(xem(tk(id))).toBe('a7/0/ b3/0/ c3/0/'); expect(a.m.dirty()).toBe(0);
   }, 20000);

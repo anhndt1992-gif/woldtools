@@ -8,7 +8,7 @@ import { Fld, Msg } from '@/tools/ui';
 import { authErr } from './api';
 type Mode = 'vao' | 'moi' | 'quen' | 'dat';
 const NAME: Record<Mode, string> = { vao: 'Đăng nhập', moi: 'Mở tài khoản', quen: 'Quên mật khẩu', dat: 'Đặt mật khẩu mới' };
-const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy.', moi: 'Mở tài khoản không mất tiền. Sổ tay và công cụ yêu thích mở được trên mọi máy, dùng thử được công cụ Tiến độ dự án.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
+const LOI: Record<Mode, string> = { vao: 'Có tài khoản thì sổ tay và công cụ yêu thích mở được trên mọi máy.', moi: 'Mở tài khoản không mất tiền. Sổ tay và công cụ yêu thích mở được trên mọi máy, dùng được cả công cụ Tiến độ dự án.', quen: 'Nhập email bạn đã dùng để mở tài khoản.', dat: 'Đặt xong là vào luôn tài khoản. Các máy khác sẽ phải đăng nhập lại bằng mật khẩu mới.' };
 export default function Login() {
   const [mode, setMode] = useState<Mode>('vao'), [mail, setMail] = useState(''), [pw, setPw] = useState(''), [ten, setTen] = useState(''), [see, setSee] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [sent, setSent] = useState<'' | 'thu' | 'quan-tri'>(''), [ma, setMa] = useState(''), [back, setBack] = useState('/so-tay'), r = useRouter();
   useEffect(() => {

@@ -18,7 +18,7 @@ const OSS: [string, string, string][] = [
 export default function Page() {
   return <div className="wrap"><Crumb items={[['Trang chủ', '/'], ['Giới thiệu']]} /><article className="prose" style={{ paddingBottom: 30 }}>
     <h1>Giới thiệu WoldTools</h1>
-    <p style={{ marginTop: 10 }}>WoldTools gom những việc lặt vặt của dân văn phòng vào một chỗ: {TOOLS.length} công cụ cho PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, mã QR và {MAU.length} mẫu Word, Excel tiếng Việt. Công cụ và mẫu đều miễn phí, không giới hạn lượt dùng, không cần cài đặt, không bắt mở tài khoản. Riêng <Link href="/cong-cu/tien-do-du-an" prefetch={false}>Tiến độ dự án</Link> là công cụ chuyên sâu, cần tài khoản và dùng thử 3 ngày. Cần file Excel hay trang web làm riêng cho việc của mình thì bạn <Link href={DV.duong} prefetch={false}>nhờ {DV.nguoi} làm</Link>, phần này có phí và luôn báo giá trước.</p>
+    <p style={{ marginTop: 10 }}>WoldTools gom những việc lặt vặt của dân văn phòng vào một chỗ: {TOOLS.length} công cụ cho PDF, Word, Excel, lương, thuế, scan, ảnh thẻ, mã QR và {MAU.length} mẫu Word, Excel tiếng Việt. Công cụ và mẫu đều miễn phí, không giới hạn lượt dùng, không cần cài đặt, không bắt mở tài khoản. Riêng <Link href="/cong-cu/tien-do-du-an" prefetch={false}>Tiến độ dự án</Link> cần mở tài khoản, vẫn miễn phí, để kế hoạch được lưu lại và mở được trên mọi máy. Cần file Excel hay trang web làm riêng cho việc của mình thì bạn <Link href={DV.duong} prefetch={false}>nhờ {DV.nguoi} làm</Link>, phần này có phí và luôn báo giá trước.</p>
     <p>Hầu hết công cụ chạy được trên cả máy tính và điện thoại. Dùng thường xuyên thì bạn <Link href="/tai-app" prefetch={false}>cài WoldTools vào máy</Link> để mở như một ứng dụng.</p>
     <h2>Số liệu lương, thuế, bảo hiểm</h2>
     <p>Mức lương, giảm trừ, biểu thuế và tỷ lệ bảo hiểm được đối chiếu với văn bản đang có hiệu lực vào ngày {vn(LAW_CHECKED)}. Dưới mỗi kết quả có ghi văn bản làm căn cứ để bạn tra lại. Kết quả dùng để ước tính; khi khai thuế, chốt sổ hay tranh chấp, hãy theo văn bản và cơ quan có thẩm quyền.</p>
@@ -32,13 +32,13 @@ export default function Page() {
         <li>Bật Không theo dõi (Do Not Track) trong trình duyệt thì web không đếm gì.</li>
         <li id="phieu-excel">Nếu bạn gửi phiếu ở mục {DV.ten}, web lưu tên, số Zalo, nội dung bạn viết, ngày cần, giá đã báo và ghi chú trong lúc làm, để liên hệ và làm việc bạn nhờ. {DV.nguoi} và người quản trị web đọc được các phần này. Khi làm, {DV.nguoi} có dùng trợ lý AI: nội dung bạn viết, giá, ghi chú và file bạn gửi có thể được đưa cho trợ lý đọc; tên và số Zalo ghi trong phiếu thì không đưa kèm. Vì vậy bạn nên đổi tên người, số tiền thật trước khi viết vào phiếu hoặc gửi file. Ai có mã phiếu thì xem được tiến độ, ngày hẹn và lời nhắn, không xem được tên, số điện thoại hay nội dung. Phiếu tự xoá một năm sau khi xong hoặc dừng; muốn xoá sớm hơn, bạn nhắn Zalo {DV.so} kèm mã phiếu. Để chặn gửi dồn dập, máy chủ giữ một mã tính ra từ địa chỉ mạng trong khoảng 2 ngày.</li>
         <li>Nếu bạn mở tài khoản, web lưu email, tên, mật khẩu ở dạng mã hoá một chiều, danh sách yêu thích và những gì bạn ghi trong Sổ tay, trên máy chủ Supabase đặt tại Seoul, Hàn Quốc. Trang quản trị không đọc được nội dung sổ tay. Dù vậy, đừng ghi mật khẩu ngân hàng hay giấy tờ mật vào đó. Khi bạn bấm Quên mật khẩu, thư đặt lại mật khẩu được gửi qua Gmail tới email của bạn.</li>
-        <li>Kế hoạch bạn lập trong công cụ Tiến độ dự án nằm trong tài khoản của bạn, cùng chỗ với Sổ tay. Trang quản trị chỉ thấy bạn bắt đầu dùng thử ngày nào, hết hạn ngày nào, có mấy dự án và sửa lần cuối lúc nào, không đọc được nội dung kế hoạch.</li>
+        <li>Kế hoạch bạn lập trong công cụ Tiến độ dự án nằm trong tài khoản của bạn, cùng chỗ với Sổ tay. Trang quản trị không đọc được nội dung kế hoạch.</li>
         <li>Bạn tự xoá được tài khoản ở trang Tài khoản. Xoá là mất hẳn mọi dữ liệu đi kèm.</li></>}
       <li>Như mọi trang web, máy chủ Vercel nhận địa chỉ mạng và loại trình duyệt khi bạn mở trang.</li>
     </ul>
     <h2 id="dieu-khoan">Điều khoản</h2>
     <ul>
-      <li>Công cụ và mẫu được dùng miễn phí cho việc riêng lẫn việc công ty. Công cụ Tiến độ dự án cần tài khoản, dùng thử 3 ngày tính từ lúc bạn bấm bắt đầu; hết hạn thì kế hoạch vẫn còn, bạn vẫn xem, in và tải về được. Riêng file, trang web làm theo yêu cầu có phí, tính theo báo giá mà bạn đã đồng ý.</li>
+      <li>Công cụ và mẫu được dùng miễn phí cho việc riêng lẫn việc công ty. Công cụ Tiến độ dự án cần mở tài khoản, cũng không mất tiền. Riêng file, trang web làm theo yêu cầu có phí, tính theo báo giá mà bạn đã đồng ý.</li>
       <li>Hãy mở lại file kết quả và đọc kỹ trước khi ký, nộp hoặc gửi đi. Giữ bản gốc cho tới khi chắc chắn bản mới đúng.</li>
       <li>Mẫu hợp đồng, quyết định, đơn từ là bản tham khảo, không thay cho tư vấn pháp lý.</li>
       <li>Không dùng công cụ để làm giả giấy tờ, chữ ký, con dấu của người khác hoặc sửa tài liệu mà bạn không có quyền.</li>
